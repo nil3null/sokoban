@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sokoban</title>
+  <style>
+    :root {
+      --bg-gradient-top: #0f172a;
+      --bg-gradient-bottom: #1e293b;
+      --panel-bg: rgba(30, 41, 59, 0.85);
+      --panel-border: rgba(148, 163, 184, 0.18);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --floor-bg: #1e293b;
+      --floor-line: rgba(148, 163, 184, 0.08);
+      --wall-top: #475569;
+      --wall-face: #334155;
+      --wall-border: #64748b;
+      --goal-ring: #f43f5e;
+      --goal-glow: rgba(244, 63, 94, 0.25);
+      --box-light: #f59e0b;
+      --box-dark: #d97706;
+      --box-border: #fbbf24;
+      --box-goal-light: #10b981;
+      --box-goal-dark: #059669;
+      --box-goal-border: #34d399;
+      --tile-size: 56px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header {
+      width: 100%;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--box-light), var(--box-dark));
+      border: 2px solid var(--box-border);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+      flex-shrink: 0;
+    }
+
+    .title-text h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .level-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 3px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .level-badge {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .solved-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .solved-pill.visible {
+      display: inline-flex;
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 6px 14px;
+      text-align: center;
+      min-width: 78px;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      margin-top: 1px;
+    }
+
+    .controls-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      appearance: none;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: rgba(51, 65, 85, 0.95);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+    }
+
+    .board-stage {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      min-height: 260px;
+      overflow: hidden;
+    }
+
+    .board {
+      display: grid;
+      gap: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tile {
+      width: var(--tile-size);
+      height: var(--tile-size);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tile.void {
+      background: transparent;
+    }
+
+    .tile.floor {
+      background: var(--floor-bg);
+      box-shadow: inset 0 0 0 1px var(--floor-line);
+    }
+
+    .tile.wall {
+      background: linear-gradient(180deg, var(--wall-top) 0%, var(--wall-face) 100%);
+      border-radius: 6px;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -3px 0 rgba(15, 23, 42, 0.45),
+        0 2px 4px rgba(0, 0, 0, 0.25);
+      transform: scale(0.96);
+    }
+
+    .tile.wall::after {
+      content: "";
+      width: 60%;
+      height: 45%;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .goal-marker {
+      position: absolute;
+      width: 44%;
+      height: 44%;
+      border-radius: 50%;
+      border: 3px solid var(--goal-ring);
+      background: var(--goal-glow);
+      box-shadow: 0 0 12px var(--goal-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .goal-marker::after {
+      content: "";
+      width: 36%;
+      height: 36%;
+      border-radius: 50%;
+      background: var(--goal-ring);
+    }
+
+    .box {
+      position: relative;
+      z-index: 2;
+      width: 82%;
+      height: 82%;
+      border-radius: 10px;
+      background: linear-gradient(145deg, var(--box-light), var(--box-dark));
+      border: 2px solid var(--box-border);
+      box-shadow:
+        0 5px 10px rgba(0, 0, 0, 0.35),
+        inset 0 2px 0 rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .box::before {
+      content: "";
+      width: 58%;
+      height: 58%;
+      border: 2px solid rgba(120, 53, 15, 0.35);
+      border-radius: 4px;
+      background: linear-gradient(
+        135deg,
+        transparent 44%,
+        rgba(120, 53, 15, 0.32) 45%,
+        rgba(120, 53, 15, 0.32) 55%,
+        transparent 56%
+      );
+    }
+
+    .box.on-goal {
+      background: linear-gradient(145deg, var(--box-goal-light), var(--box-goal-dark));
+      border-color: var(--box-goal-border);
+      box-shadow:
+        0 0 18px rgba(16, 185, 129, 0.5),
+        0 5px 10px rgba(0, 0, 0, 0.35),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      transform: scale(1.02);
+    }
+
+    .box.on-goal::before {
+      display: none;
+    }
+
+    .box-check {
+      width: 54%;
+      height: 54%;
+      color: #ffffff;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+    }
+
+    .player {
+      position: relative;
+      z-index: 3;
+      width: 82%;
+      height: 82%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+      transition: transform 0.12s ease;
+    }
+
+    .player svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .win-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      z-index: 20;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .win-overlay.visible {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .win-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px solid #34d399;
+      color: #34d399;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.35);
+    }
+
+    .win-overlay h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .win-summary {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .win-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .footer {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      padding: 0 4px;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .swatch.box-normal {
+      background: linear-gradient(145deg, var(--box-light), var(--box-dark));
+      border: 1px solid var(--box-border);
+    }
+
+    .swatch.box-goal {
+      background: linear-gradient(145deg, var(--box-goal-light), var(--box-goal-dark));
+      border: 1px solid var(--box-goal-border);
+    }
+
+    .swatch.goal-dot {
+      border-radius: 50%;
+      border: 2px solid var(--goal-ring);
+      background: var(--goal-glow);
+    }
+
+    .shortcuts {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    kbd {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      color: var(--text-primary);
+    }
+
+    .touch-dpad {
+      display: none;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(2, 48px);
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .touch-dpad button {
+      padding: 0;
+      font-size: 1.15rem;
+    }
+
+    @media (hover: none) and (pointer: coarse), (max-width: 600px) {
+      .touch-dpad {
+        display: grid;
+      }
+      .shortcuts {
+        display: none;
+      }
+      .header {
+        padding: 12px 14px;
+      }
+      .board-stage {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-group">
+        <div class="logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <line x1="4" y1="4" x2="20" y2="20"></line>
+          </svg>
+        </div>
+        <div class="title-text">
+          <h1>Sokoban</h1>
+          <div class="level-meta">
+            <span class="level-badge" id="levelDisplay">Level 1 / 12</span>
+            <span id="levelTitle">Warm-up</span>
+            <span class="solved-pill" id="solvedBadge">Cleared</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Moves</div>
+          <div class="stat-value" id="movesCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Pushes</div>
+          <div class="stat-value" id="pushesCount">0</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="controls-bar">
+      <div class="btn-group">
+        <button id="prevBtn" type="button" title="Previous Level">&larr; Previous</button>
+        <button id="nextBtn" type="button" title="Next Level">Next &rarr;</button>
+      </div>
+      <div class="btn-group">
+        <button id="undoBtn" type="button" title="Undo Move (Ctrl+Z)" disabled>Undo</button>
+        <button id="restartBtn" type="button" title="Restart Level (R)">Restart</button>
+      </div>
+    </div>
+
+    <section class="board-stage" aria-label="Sokoban puzzle board">
+      <div class="board" id="board" role="grid"></div>
+
+      <div class="win-overlay" id="winOverlay" aria-live="polite">
+        <div class="win-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <h2 id="winHeading">Level Complete!</h2>
+        <p class="win-summary" id="winSummary">Solved in 0 moves and 0 pushes.</p>
+        <div class="win-actions">
+          <button id="replayWinBtn" type="button">Replay</button>
+          <button id="nextWinBtn" type="button" class="primary">Next Level &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="touch-dpad" aria-label="Directional controls">
+      <span></span>
+      <button type="button" data-dir="up" aria-label="Move Up">&#9650;</button>
+      <span></span>
+      <button type="button" data-dir="left" aria-label="Move Left">&#9664;</button>
+      <button type="button" data-dir="down" aria-label="Move Down">&#9660;</button>
+      <button type="button" data-dir="right" aria-label="Move Right">&#9654;</button>
+    </div>
+
+    <footer class="footer">
+      <div class="legend">
+        <span class="legend-item"><span class="swatch box-normal"></span> Box</span>
+        <span class="legend-item"><span class="swatch box-goal"></span> Box on Goal</span>
+        <span class="legend-item"><span class="swatch goal-dot"></span> Goal</span>
+      </div>
+      <div class="shortcuts">
+        <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+        <span><kbd>Ctrl+Z</kbd> Undo</span>
+        <span><kbd>R</kbd> Restart</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Levels stored as simple string arrays:
+    // '#' = wall, '$' = box, '.' = goal, '@' = player,
+    // '*' = box on goal, '+' = player on goal, ' ' = floor/void
+    const LEVELS = [
+      {
+        name: "Warm-up",
+        map: [
+          "######",
+          "#    #",
+          "# @$ #",
+          "#  . #",
+          "#    #",
+          "######"
+        ]
+      },
+      {
+        name: "Twin Crates",
+        map: [
+          "#######",
+          "#  .  #",
+          "#  $  #",
+          "# @$  #",
+          "#  .  #",
+          "#######"
+        ]
+      },
+      {
+        name: "Crossway",
+        map: [
+          " ####### ",
+          " #  .  # ",
+          " # #$# # ",
+          "## . . ##",
+          "#  $@$  #",
+          "#   $   #",
+          "### . ###",
+          "  #####  "
+        ]
+      },
+      {
+        name: "Around the Pillar",
+        map: [
+          "########",
+          "#   .  #",
+          "#  #   #",
+          "# $@$ .#",
+          "#  #   #",
+          "#      #",
+          "########"
+        ]
+      },
+      {
+        name: "Courtyard",
+        map: [
+          "  #####  ",
+          "###   ###",
+          "#  .$.  #",
+          "# $ @ $ #",
+          "#  .$.  #",
+          "###   ###",
+          "  #####  "
+        ]
+      },
+      {
+        name: "Four Corners",
+        map: [
+          " #######",
+          " #     #",
+          " # .$. #",
+          "## $@$ #",
+          "#  .$. #",
+          "#   #  #",
+          "########"
+        ]
+      },
+      {
+        name: "Twin Pillars",
+        map: [
+          " ########",
+          " #  .   #",
+          "## #$#  #",
+          "#  $.@  #",
+          "#  #$# ##",
+          "#   .  #",
+          "########"
+        ]
+      },
+      {
+        name: "Tight Squeeze",
+        map: [
+          " #######",
+          " #  .  #",
+          "## #$# #",
+          "#  $ $ #",
+          "# . @ .#",
+          "#  ### #",
+          "#### ###"
+        ]
+      },
+      {
+        name: "Warehouse",
+        map: [
+          "  ###### ",
+          "  # . .# ",
+          "### #  # ",
+          "#  $@$ # ",
+          "#  $ $ # ",
+          "# ..   # ",
+          "######## "
+        ]
+      },
+      {
+        name: "Asymmetric Vault",
+        map: [
+          " #######  ",
+          " #  .  #  ",
+          " # # # ## ",
+          "## $ $  # ",
+          "#  .@.  # ",
+          "# $###$ # ",
+          "#   .   # ",
+          "######### "
+        ]
+      },
+      {
+        name: "The Corridor",
+        map: [
+          "  ###### ",
+          "  #    # ",
+          "### ## # ",
+          "#  .$  # ",
+          "# # @# # ",
+          "# $. $ # ",
+          "# .. $ # ",
+          "######## "
+        ]
+      },
+      {
+        name: "Master Puzzle",
+        map: [
+          "  #####  ",
+          "###   #  ",
+          "#  $  ## ",
+          "# #.#$ # ",
+          "# .@$. # ",
+          "#  $#  # ",
+          "###  .## ",
+          "  #####  "
+        ]
+      }
+    ];
+
+    const DIRECTIONS = {
+      up:    { dr: -1, dc: 0, angle: 180 },
+      down:  { dr: 1,  dc: 0, angle: 0 },
+      left:  { dr: 0,  dc: -1, angle: 90 },
+      right: { dr: 0,  dc: 1, angle: -90 }
+    };
+
+    const state = {
+      levelIndex: 0,
+      rows: 0,
+      cols: 0,
+      walls: new Set(),
+      floor: new Set(),
+      goals: new Set(),
+      boxes: new Set(),
+      player: { r: 0, c: 0 },
+      facing: "down",
+      moves: 0,
+      pushes: 0,
+      history: [],
+      won: false,
+      completedLevels: new Set()
+    };
+
+    const boardEl = document.getElementById("board");
+    const levelDisplayEl = document.getElementById("levelDisplay");
+    const levelTitleEl = document.getElementById("levelTitle");
+    const solvedBadgeEl = document.getElementById("solvedBadge");
+    const movesCountEl = document.getElementById("movesCount");
+    const pushesCountEl = document.getElementById("pushesCount");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const undoBtn = document.getElementById("undoBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const winOverlay = document.getElementById("winOverlay");
+    const winHeading = document.getElementById("winHeading");
+    const winSummary = document.getElementById("winSummary");
+    const nextWinBtn = document.getElementById("nextWinBtn");
+    const replayWinBtn = document.getElementById("replayWinBtn");
+
+    function key(r, c) {
+      return `${r},${c}`;
+    }
+
+    function computeInteriorFloor(rows, cols, walls, startPos) {
+      const floor = new Set();
+      const queue = [startPos];
+      floor.add(key(startPos.r, startPos.c));
+
+      while (queue.length > 0) {
+        const curr = queue.shift();
+        for (const dir of Object.values(DIRECTIONS)) {
+          const nr = curr.r + dir.dr;
+          const nc = curr.c + dir.dc;
+          const k = key(nr, nc);
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !walls.has(k) && !floor.has(k)) {
+            floor.add(k);
+            queue.push({ r: nr, c: nc });
+          }
+        }
+      }
+      return floor;
+    }
+
+    function updateTileSize() {
+      const maxWidth = Math.min(window.innerWidth - 68, 720);
+      const maxHeight = Math.max(260, window.innerHeight - 280);
+      const byWidth = Math.floor(maxWidth / state.cols);
+      const byHeight = Math.floor(maxHeight / state.rows);
+      const size = Math.max(32, Math.min(68, byWidth, byHeight));
+      document.documentElement.style.setProperty("--tile-size", `${size}px`);
+    }
+
+    function loadLevel(index) {
+      state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
+      const level = LEVELS[state.levelIndex];
+      const map = level.map;
+
+      state.rows = map.length;
+      state.cols = Math.max(...map.map((row) => row.length));
+      state.walls = new Set();
+      state.goals = new Set();
+      state.boxes = new Set();
+      state.player = { r: 0, c: 0 };
+      state.facing = "down";
+      state.moves = 0;
+      state.pushes = 0;
+      state.history = [];
+      state.won = false;
+
+      for (let r = 0; r < state.rows; r++) {
+        const row = map[r];
+        for (let c = 0; c < row.length; c++) {
+          const ch = row[c];
+          const k = key(r, c);
+          if (ch === "#") {
+            state.walls.add(k);
+          } else if (ch === ".") {
+            state.goals.add(k);
+          } else if (ch === "$") {
+            state.boxes.add(k);
+          } else if (ch === "@") {
+            state.player = { r, c };
+          } else if (ch === "*") {
+            state.boxes.add(k);
+            state.goals.add(k);
+          } else if (ch === "+") {
+            state.player = { r, c };
+            state.goals.add(k);
+          }
+        }
+      }
+
+      state.floor = computeInteriorFloor(state.rows, state.cols, state.walls, state.player);
+      winOverlay.classList.remove("visible");
+      updateTileSize();
+      drawBoard();
+    }
+
+    function createPlayerMarkup(facing) {
+      const angle = DIRECTIONS[facing].angle;
+      return `
+        <div class="player" style="transform: rotate(${angle}deg);">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <!-- Shoulders / body -->
+            <rect x="12" y="14" width="40" height="34" rx="16" fill="#0ea5e9" stroke="#bae6fd" stroke-width="2.5"/>
+            <!-- Arms reaching forward (down in 0deg) -->
+            <rect x="11" y="40" width="11" height="13" rx="5.5" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>
+            <rect x="42" y="40" width="11" height="13" rx="5.5" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>
+            <!-- Head / helmet -->
+            <circle cx="32" cy="29" r="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+            <!-- Visor / directional eyes pointing downward (0deg = down) -->
+            <rect x="21" y="33" width="22" height="8" rx="4" fill="#0f172a"/>
+            <circle cx="26.5" cy="37" r="2.2" fill="#38bdf8"/>
+            <circle cx="37.5" cy="37" r="2.2" fill="#38bdf8"/>
+            <!-- Helmet stripe indicating top/back -->
+            <path d="M24 20 Q32 16 40 20" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      `;
+    }
+
+    function drawBoard() {
+      boardEl.style.gridTemplateColumns = `repeat(${state.cols}, var(--tile-size))`;
+      boardEl.style.gridTemplateRows = `repeat(${state.rows}, var(--tile-size))`;
+
+      const fragment = document.createDocumentFragment();
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const k = key(r, c);
+          const tile = document.createElement("div");
+          tile.className = "tile";
+
+          if (state.walls.has(k)) {
+            tile.classList.add("wall");
+          } else if (state.floor.has(k)) {
+            tile.classList.add("floor");
+
+            if (state.goals.has(k)) {
+              const goal = document.createElement("div");
+              goal.className = "goal-marker";
+              tile.appendChild(goal);
+            }
+
+            if (state.boxes.has(k)) {
+              const box = document.createElement("div");
+              const onGoal = state.goals.has(k);
+              box.className = onGoal ? "box on-goal" : "box";
+              if (onGoal) {
+                box.innerHTML = `
+                  <svg class="box-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                `;
+              }
+              tile.appendChild(box);
+            }
+
+            if (state.player.r === r && state.player.c === c) {
+              tile.insertAdjacentHTML("beforeend", createPlayerMarkup(state.facing));
+            }
+          } else {
+            tile.classList.add("void");
+          }
+
+          fragment.appendChild(tile);
+        }
+      }
+
+      boardEl.replaceChildren(fragment);
+
+      // Update HUD
+      levelDisplayEl.textContent = `Level ${state.levelIndex + 1} / ${LEVELS.length}`;
+      levelTitleEl.textContent = LEVELS[state.levelIndex].name;
+      solvedBadgeEl.classList.toggle("visible", state.completedLevels.has(state.levelIndex));
+      movesCountEl.textContent = state.moves;
+      pushesCountEl.textContent = state.pushes;
+
+      prevBtn.disabled = state.levelIndex === 0;
+      nextBtn.disabled = state.levelIndex === LEVELS.length - 1;
+      undoBtn.disabled = state.history.length === 0 || state.won;
+    }
+
+    function movePlayer(direction) {
+      if (state.won) return;
+
+      const delta = DIRECTIONS[direction];
+      if (!delta) return;
+
+      const prevFacing = state.facing;
+
+      // Always face the direction the player attempts to move
+      state.facing = direction;
+
+      const nr = state.player.r + delta.dr;
+      const nc = state.player.c + delta.dc;
+      const nextKey = key(nr, nc);
+
+      // Blocked by wall or outside board
+      if (state.walls.has(nextKey) || !state.floor.has(nextKey)) {
+        drawBoard();
+        return;
+      }
+
+      let pushed = false;
+      let pushedFrom = null;
+      let pushedTo = null;
+
+      if (state.boxes.has(nextKey)) {
+        const br = nr + delta.dr;
+        const bc = nc + delta.dc;
+        const beyondKey = key(br, bc);
+
+        // Cannot push box into wall, another box, or outside
+        if (state.walls.has(beyondKey) || state.boxes.has(beyondKey) || !state.floor.has(beyondKey)) {
+          drawBoard();
+          return;
+        }
+
+        pushed = true;
+        pushedFrom = nextKey;
+        pushedTo = beyondKey;
+      }
+
+      // Save snapshot for undo
+      state.history.push({
+        player: { ...state.player },
+        facing: prevFacing,
+        boxes: new Set(state.boxes),
+        moves: state.moves,
+        pushes: state.pushes
+      });
+
+      if (pushed) {
+        state.boxes.delete(pushedFrom);
+        state.boxes.add(pushedTo);
+        state.pushes += 1;
+      }
+
+      state.player = { r: nr, c: nc };
+      state.moves += 1;
+
+      drawBoard();
+      checkWin();
+    }
+
+    function undoMove() {
+      if (state.history.length === 0 || state.won) return;
+
+      const prev = state.history.pop();
+      state.player = prev.player;
+      state.facing = prev.facing;
+      state.boxes = prev.boxes;
+      state.moves = prev.moves;
+      state.pushes = prev.pushes;
+
+      drawBoard();
+    }
+
+    function checkWin() {
+      if (state.goals.size === 0) return false;
+      for (const goalKey of state.goals) {
+        if (!state.boxes.has(goalKey)) {
+          return false;
+        }
+      }
+
+      state.won = true;
+      state.completedLevels.add(state.levelIndex);
+      solvedBadgeEl.classList.add("visible");
+      undoBtn.disabled = true;
+
+      const isFinalLevel = state.levelIndex === LEVELS.length - 1;
+      winHeading.textContent = isFinalLevel ? "All Levels Complete!" : "Level Complete!";
+      winSummary.textContent = `Solved in ${state.moves} move${state.moves === 1 ? "" : "s"} and ${state.pushes} push${state.pushes === 1 ? "" : "es"}.`;
+      nextWinBtn.textContent = isFinalLevel ? "Back to Level 1" : "Next Level \u2192";
+      winOverlay.classList.add("visible");
+      return true;
+    }
+
+    // Event listeners
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        undoMove();
+        return;
+      }
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const k = e.key.toLowerCase();
+      if (k === "arrowup" || k === "w") {
+        e.preventDefault();
+        movePlayer("up");
+      } else if (k === "arrowdown" || k === "s") {
+        e.preventDefault();
+        movePlayer("down");
+      } else if (k === "arrowleft" || k === "a") {
+        e.preventDefault();
+        movePlayer("left");
+      } else if (k === "arrowright" || k === "d") {
+        e.preventDefault();
+        movePlayer("right");
+      } else if (k === "r") {
+        e.preventDefault();
+        loadLevel(state.levelIndex);
+      } else if ((k === "enter" || k === " ") && state.won) {
+        e.preventDefault();
+        const nextIdx = state.levelIndex === LEVELS.length - 1 ? 0 : state.levelIndex + 1;
+        loadLevel(nextIdx);
+      }
+    });
+
+    prevBtn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      if (state.levelIndex > 0) loadLevel(state.levelIndex - 1);
+    });
+
+    nextBtn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      if (state.levelIndex < LEVELS.length - 1) loadLevel(state.levelIndex + 1);
+    });
+
+    undoBtn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      undoMove();
+    });
+    restartBtn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      loadLevel(state.levelIndex);
+    });
+
+    replayWinBtn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      loadLevel(state.levelIndex);
+    });
+    nextWinBtn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      const nextIdx = state.levelIndex === LEVELS.length - 1 ? 0 : state.levelIndex + 1;
+      loadLevel(nextIdx);
+    });
+
+    document.querySelectorAll(".touch-dpad button[data-dir]").forEach((btn) => {
+      btn.addEventListener("click", () => movePlayer(btn.dataset.dir));
+    });
+
+    window.addEventListener("resize", updateTileSize);
+
+    // Initialize game
+    loadLevel(0);
+  </script>
+</body>
+</html>
