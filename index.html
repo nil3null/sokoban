@@ -208,6 +208,15 @@
       cursor: not-allowed;
     }
 
+    button.icon-btn {
+      padding: 9px 11px;
+      min-width: 40px;
+    }
+
+    button.icon-btn.muted {
+      color: var(--text-secondary);
+    }
+
     button.primary {
       background: linear-gradient(135deg, #0ea5e9, #0284c7);
       border-color: rgba(56, 189, 248, 0.5);
@@ -239,6 +248,37 @@
       gap: 0;
       position: relative;
       z-index: 1;
+    }
+
+    .entity-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .entity-slot {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--tile-size);
+      height: var(--tile-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.13s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .entity-slot.no-transition {
+      transition: none;
+    }
+
+    .box-slot {
+      z-index: 2;
+    }
+
+    .player-slot {
+      z-index: 3;
     }
 
     .tile {
@@ -346,11 +386,61 @@
       display: none;
     }
 
+    .box.goal-pop {
+      animation: goalPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes goalPop {
+      0% { transform: scale(0.9); }
+      55% { transform: scale(1.1); }
+      100% { transform: scale(1.02); }
+    }
+
     .box-check {
       width: 54%;
       height: 54%;
       color: #ffffff;
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+    }
+
+    .player-anim {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      --bump-x: 0px;
+      --bump-y: 0px;
+    }
+
+    .player-anim.anim-step {
+      animation: playerStep 0.15s ease-out;
+    }
+
+    .player-anim.anim-push {
+      animation: playerPush 0.17s ease-out;
+    }
+
+    .player-anim.anim-bump {
+      animation: playerBump 0.14s ease-out;
+    }
+
+    @keyframes playerStep {
+      0% { transform: scale(0.94, 1.06) translateY(-2px); }
+      60% { transform: scale(1.06, 0.94) translateY(1px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+
+    @keyframes playerPush {
+      0% { transform: scale(1.08, 0.92); }
+      50% { transform: scale(0.95, 1.05); }
+      100% { transform: scale(1, 1); }
+    }
+
+    @keyframes playerBump {
+      0% { transform: translate3d(0, 0, 0); }
+      45% { transform: translate3d(var(--bump-x), var(--bump-y), 0) scale(0.96); }
+      100% { transform: translate3d(0, 0, 0) scale(1); }
     }
 
     .player {
@@ -362,7 +452,30 @@
       align-items: center;
       justify-content: center;
       filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
-      transition: transform 0.12s ease;
+      transition: transform 0.12s ease-out;
+      will-change: transform;
+    }
+
+    .player-anim.anim-step .arm-left {
+      animation: armSwingL 0.15s ease-out;
+      transform-origin: 16.5px 46px;
+    }
+
+    .player-anim.anim-step .arm-right {
+      animation: armSwingR 0.15s ease-out;
+      transform-origin: 47.5px 46px;
+    }
+
+    @keyframes armSwingL {
+      0% { transform: translateY(-3px); }
+      50% { transform: translateY(3px); }
+      100% { transform: translateY(0); }
+    }
+
+    @keyframes armSwingR {
+      0% { transform: translateY(3px); }
+      50% { transform: translateY(-3px); }
+      100% { transform: translateY(0); }
     }
 
     .player svg {
@@ -518,6 +631,14 @@
       .board-stage {
         padding: 12px;
       }
+      .controls-bar button {
+        padding: 8px 10px;
+        font-size: 0.82rem;
+      }
+      .controls-bar button.icon-btn {
+        padding: 8px 10px;
+        min-width: 36px;
+      }
     }
   </style>
 </head>
@@ -561,6 +682,18 @@
       <div class="btn-group">
         <button id="undoBtn" type="button" title="Undo Move (Ctrl+Z)" disabled>Undo</button>
         <button id="restartBtn" type="button" title="Restart Level (R)">Restart</button>
+        <button id="soundBtn" type="button" class="icon-btn" title="Mute Sound (M)" aria-label="Toggle Sound" aria-pressed="true">
+          <svg id="soundOnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
       </div>
     </div>
 
@@ -601,6 +734,7 @@
         <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
         <span><kbd>Ctrl+Z</kbd> Undo</span>
         <span><kbd>R</kbd> Restart</span>
+        <span><kbd>M</kbd> Mute</span>
       </div>
     </footer>
   </main>
@@ -1024,14 +1158,16 @@
       walls: new Set(),
       floor: new Set(),
       goals: new Set(),
-      boxes: new Set(),
+      boxes: new Map(),
       player: { r: 0, c: 0 },
       facing: "down",
+      facingAngle: 0,
       moves: 0,
       pushes: 0,
       history: [],
       won: false,
-      completedLevels: new Set()
+      completedLevels: new Set(),
+      soundEnabled: true
     };
 
     const boardEl = document.getElementById("board");
@@ -1044,14 +1180,134 @@
     const nextBtn = document.getElementById("nextBtn");
     const undoBtn = document.getElementById("undoBtn");
     const restartBtn = document.getElementById("restartBtn");
+    const soundBtn = document.getElementById("soundBtn");
+    const soundOnIcon = document.getElementById("soundOnIcon");
+    const soundOffIcon = document.getElementById("soundOffIcon");
     const winOverlay = document.getElementById("winOverlay");
     const winHeading = document.getElementById("winHeading");
     const winSummary = document.getElementById("winSummary");
     const nextWinBtn = document.getElementById("nextWinBtn");
     const replayWinBtn = document.getElementById("replayWinBtn");
 
+    let entityLayerEl = null;
+    let playerSlotEl = null;
+    let playerAnimEl = null;
+    let playerRotEl = null;
+    let boxEls = new Map();
+    let audioCtx = null;
+
     function key(r, c) {
       return `${r},${c}`;
+    }
+
+    function parseKey(k) {
+      const [r, c] = k.split(",").map(Number);
+      return { r, c };
+    }
+
+    function getAudioContext() {
+      if (!state.soundEnabled) return null;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(ctx, { freqStart, freqEnd, duration, type = "sine", gain = 0.08, delay = 0 }) {
+      const start = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const amp = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, start);
+      if (freqEnd && freqEnd !== freqStart) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), start + duration);
+      }
+      amp.gain.setValueAtTime(0.0001, start);
+      amp.gain.linearRampToValueAtTime(gain, start + 0.008);
+      amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(amp);
+      amp.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.01);
+    }
+
+    function playSound(type) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        if (type === "step") {
+          playTone(ctx, { freqStart: 185, freqEnd: 120, duration: 0.05, type: "triangle", gain: 0.05 });
+        } else if (type === "push") {
+          playTone(ctx, { freqStart: 145, freqEnd: 78, duration: 0.095, type: "triangle", gain: 0.11 });
+          playTone(ctx, { freqStart: 220, freqEnd: 140, duration: 0.06, type: "sine", gain: 0.04, delay: 0.015 });
+        } else if (type === "goal") {
+          playTone(ctx, { freqStart: 523.25, freqEnd: 523.25, duration: 0.09, type: "sine", gain: 0.09 });
+          playTone(ctx, { freqStart: 783.99, freqEnd: 783.99, duration: 0.16, type: "sine", gain: 0.09, delay: 0.055 });
+        } else if (type === "bump") {
+          playTone(ctx, { freqStart: 95, freqEnd: 62, duration: 0.065, type: "sawtooth", gain: 0.05 });
+        } else if (type === "undo") {
+          playTone(ctx, { freqStart: 340, freqEnd: 230, duration: 0.075, type: "sine", gain: 0.06 });
+        } else if (type === "restart") {
+          playTone(ctx, { freqStart: 320, freqEnd: 180, duration: 0.1, type: "triangle", gain: 0.065 });
+        } else if (type === "win") {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            playTone(ctx, {
+              freqStart: freq,
+              freqEnd: freq,
+              duration: idx === notes.length - 1 ? 0.34 : 0.12,
+              type: "triangle",
+              gain: 0.1,
+              delay: idx * 0.085
+            });
+          });
+        }
+      } catch (_) {
+        // Ignore audio errors in restricted environments
+      }
+    }
+
+    function updateSoundUI() {
+      soundBtn.classList.toggle("muted", !state.soundEnabled);
+      soundBtn.setAttribute("aria-pressed", String(state.soundEnabled));
+      soundBtn.title = state.soundEnabled ? "Mute Sound (M)" : "Unmute Sound (M)";
+      soundOnIcon.style.display = state.soundEnabled ? "block" : "none";
+      soundOffIcon.style.display = state.soundEnabled ? "none" : "block";
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      updateSoundUI();
+      if (state.soundEnabled) {
+        playSound("step");
+      }
+    }
+
+    function setFacing(direction) {
+      state.facing = direction;
+      const targetBase = DIRECTIONS[direction].angle;
+      let diff = ((targetBase - state.facingAngle + 540) % 360) - 180;
+      if (diff === -180) diff = 180;
+      state.facingAngle += diff;
+    }
+
+    function triggerPlayerAnim(animClass, direction) {
+      if (!playerAnimEl) return;
+      playerAnimEl.classList.remove("anim-step", "anim-push", "anim-bump");
+      if (animClass === "anim-bump" && direction) {
+        const d = DIRECTIONS[direction];
+        playerAnimEl.style.setProperty("--bump-x", `${d.dc * 7}px`);
+        playerAnimEl.style.setProperty("--bump-y", `${d.dr * 7}px`);
+      }
+      void playerAnimEl.offsetWidth;
+      playerAnimEl.classList.add(animClass);
     }
 
     function computeInteriorFloor(rows, cols, walls, startPos) {
@@ -1083,76 +1339,7 @@
       document.documentElement.style.setProperty("--tile-size", `${size}px`);
     }
 
-    function loadLevel(index) {
-      state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
-      const level = LEVELS[state.levelIndex];
-      const map = level.map;
-
-      state.rows = map.length;
-      state.cols = Math.max(...map.map((row) => row.length));
-      state.walls = new Set();
-      state.goals = new Set();
-      state.boxes = new Set();
-      state.player = { r: 0, c: 0 };
-      state.facing = "down";
-      state.moves = 0;
-      state.pushes = 0;
-      state.history = [];
-      state.won = false;
-
-      for (let r = 0; r < state.rows; r++) {
-        const row = map[r];
-        for (let c = 0; c < row.length; c++) {
-          const ch = row[c];
-          const k = key(r, c);
-          if (ch === "#") {
-            state.walls.add(k);
-          } else if (ch === ".") {
-            state.goals.add(k);
-          } else if (ch === "$") {
-            state.boxes.add(k);
-          } else if (ch === "@") {
-            state.player = { r, c };
-          } else if (ch === "*") {
-            state.boxes.add(k);
-            state.goals.add(k);
-          } else if (ch === "+") {
-            state.player = { r, c };
-            state.goals.add(k);
-          }
-        }
-      }
-
-      state.floor = computeInteriorFloor(state.rows, state.cols, state.walls, state.player);
-      winOverlay.classList.remove("visible");
-      updateTileSize();
-      drawBoard();
-    }
-
-    function createPlayerMarkup(facing) {
-      const angle = DIRECTIONS[facing].angle;
-      return `
-        <div class="player" style="transform: rotate(${angle}deg);">
-          <svg viewBox="0 0 64 64" aria-hidden="true">
-            <!-- Shoulders / body -->
-            <rect x="12" y="14" width="40" height="34" rx="16" fill="#0ea5e9" stroke="#bae6fd" stroke-width="2.5"/>
-            <!-- Arms reaching forward (down in 0deg) -->
-            <rect x="11" y="40" width="11" height="13" rx="5.5" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>
-            <rect x="42" y="40" width="11" height="13" rx="5.5" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>
-            <!-- Head / helmet -->
-            <circle cx="32" cy="29" r="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
-            <!-- Visor / directional eyes pointing downward (0deg = down) -->
-            <rect x="21" y="33" width="22" height="8" rx="4" fill="#0f172a"/>
-            <circle cx="26.5" cy="37" r="2.2" fill="#38bdf8"/>
-            <circle cx="37.5" cy="37" r="2.2" fill="#38bdf8"/>
-            <!-- Helmet stripe indicating top/back -->
-            <path d="M24 20 Q32 16 40 20" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-        </div>
-      `;
-    }
-
-    function drawBoard() {
+    function buildBoardStructure() {
       boardEl.style.gridTemplateColumns = `repeat(${state.cols}, var(--tile-size))`;
       boardEl.style.gridTemplateRows = `repeat(${state.rows}, var(--tile-size))`;
 
@@ -1167,39 +1354,162 @@
             tile.classList.add("wall");
           } else if (state.floor.has(k)) {
             tile.classList.add("floor");
-
             if (state.goals.has(k)) {
               const goal = document.createElement("div");
               goal.className = "goal-marker";
               tile.appendChild(goal);
             }
-
-            if (state.boxes.has(k)) {
-              const box = document.createElement("div");
-              const onGoal = state.goals.has(k);
-              box.className = onGoal ? "box on-goal" : "box";
-              if (onGoal) {
-                box.innerHTML = `
-                  <svg class="box-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                `;
-              }
-              tile.appendChild(box);
-            }
-
-            if (state.player.r === r && state.player.c === c) {
-              tile.insertAdjacentHTML("beforeend", createPlayerMarkup(state.facing));
-            }
           } else {
             tile.classList.add("void");
           }
-
           fragment.appendChild(tile);
         }
       }
 
+      entityLayerEl = document.createElement("div");
+      entityLayerEl.className = "entity-layer";
+
+      boxEls = new Map();
+      for (const [k, boxId] of state.boxes.entries()) {
+        const { r, c } = parseKey(k);
+        const slot = document.createElement("div");
+        slot.className = "entity-slot box-slot no-transition";
+        slot.style.transform = `translate3d(calc(${c} * var(--tile-size)), calc(${r} * var(--tile-size)), 0)`;
+
+        const box = document.createElement("div");
+        box.className = "box";
+        box.innerHTML = `
+          <svg class="box-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        `;
+        slot.appendChild(box);
+        entityLayerEl.appendChild(slot);
+        boxEls.set(boxId, { slot, box, check: box.querySelector(".box-check"), onGoal: false });
+      }
+
+      playerSlotEl = document.createElement("div");
+      playerSlotEl.className = "entity-slot player-slot no-transition";
+      playerSlotEl.style.transform = `translate3d(calc(${state.player.c} * var(--tile-size)), calc(${state.player.r} * var(--tile-size)), 0)`;
+
+      playerAnimEl = document.createElement("div");
+      playerAnimEl.className = "player-anim";
+      playerAnimEl.innerHTML = createPlayerMarkup(state.facingAngle);
+      playerRotEl = playerAnimEl.querySelector(".player");
+
+      playerSlotEl.appendChild(playerAnimEl);
+      entityLayerEl.appendChild(playerSlotEl);
+      fragment.appendChild(entityLayerEl);
+
       boardEl.replaceChildren(fragment);
+
+      // Re-enable smooth slide transitions after initial placement
+      requestAnimationFrame(() => {
+        if (!entityLayerEl) return;
+        entityLayerEl.querySelectorAll(".no-transition").forEach((el) => {
+          el.classList.remove("no-transition");
+        });
+      });
+    }
+
+    function loadLevel(index) {
+      state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
+      const level = LEVELS[state.levelIndex];
+      const map = level.map;
+
+      state.rows = map.length;
+      state.cols = Math.max(...map.map((row) => row.length));
+      state.walls = new Set();
+      state.goals = new Set();
+      state.boxes = new Map();
+      state.player = { r: 0, c: 0 };
+      state.facing = "down";
+      state.facingAngle = DIRECTIONS.down.angle;
+      state.moves = 0;
+      state.pushes = 0;
+      state.history = [];
+      state.won = false;
+
+      let nextBoxId = 0;
+      for (let r = 0; r < state.rows; r++) {
+        const row = map[r];
+        for (let c = 0; c < row.length; c++) {
+          const ch = row[c];
+          const k = key(r, c);
+          if (ch === "#") {
+            state.walls.add(k);
+          } else if (ch === ".") {
+            state.goals.add(k);
+          } else if (ch === "$") {
+            state.boxes.set(k, nextBoxId++);
+          } else if (ch === "@") {
+            state.player = { r, c };
+          } else if (ch === "*") {
+            state.boxes.set(k, nextBoxId++);
+            state.goals.add(k);
+          } else if (ch === "+") {
+            state.player = { r, c };
+            state.goals.add(k);
+          }
+        }
+      }
+
+      state.floor = computeInteriorFloor(state.rows, state.cols, state.walls, state.player);
+      winOverlay.classList.remove("visible");
+      updateTileSize();
+      buildBoardStructure();
+      drawBoard();
+    }
+
+    function createPlayerMarkup(angle) {
+      return `
+        <div class="player" style="transform: rotate(${angle}deg);">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <!-- Shoulders / body -->
+            <rect x="12" y="14" width="40" height="34" rx="16" fill="#0ea5e9" stroke="#bae6fd" stroke-width="2.5"/>
+            <!-- Arms reaching forward (down in 0deg) -->
+            <rect class="arm-left" x="11" y="40" width="11" height="13" rx="5.5" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>
+            <rect class="arm-right" x="42" y="40" width="11" height="13" rx="5.5" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>
+            <!-- Head / helmet -->
+            <circle cx="32" cy="29" r="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+            <!-- Visor / directional eyes pointing downward (0deg = down) -->
+            <rect x="21" y="33" width="22" height="8" rx="4" fill="#0f172a"/>
+            <circle cx="26.5" cy="37" r="2.2" fill="#38bdf8"/>
+            <circle cx="37.5" cy="37" r="2.2" fill="#38bdf8"/>
+            <!-- Helmet stripe indicating top/back -->
+            <path d="M24 20 Q32 16 40 20" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      `;
+    }
+
+    function drawBoard() {
+      if (!entityLayerEl || !playerSlotEl) {
+        buildBoardStructure();
+      }
+
+      for (const [k, boxId] of state.boxes.entries()) {
+        const entry = boxEls.get(boxId);
+        if (!entry) continue;
+        const { r, c } = parseKey(k);
+        const onGoal = state.goals.has(k);
+
+        entry.slot.style.transform = `translate3d(calc(${c} * var(--tile-size)), calc(${r} * var(--tile-size)), 0)`;
+        entry.box.classList.toggle("on-goal", onGoal);
+        entry.check.style.display = onGoal ? "block" : "none";
+
+        if (onGoal && !entry.onGoal && state.moves > 0) {
+          entry.box.classList.remove("goal-pop");
+          void entry.box.offsetWidth;
+          entry.box.classList.add("goal-pop");
+        }
+        entry.onGoal = onGoal;
+      }
+
+      playerSlotEl.style.transform = `translate3d(calc(${state.player.c} * var(--tile-size)), calc(${state.player.r} * var(--tile-size)), 0)`;
+      if (playerRotEl) {
+        playerRotEl.style.transform = `rotate(${state.facingAngle}deg)`;
+      }
 
       // Update HUD
       levelDisplayEl.textContent = `Level ${state.levelIndex + 1} / ${LEVELS.length}`;
@@ -1220,9 +1530,10 @@
       if (!delta) return;
 
       const prevFacing = state.facing;
+      const prevFacingAngle = state.facingAngle;
 
       // Always face the direction the player attempts to move
-      state.facing = direction;
+      setFacing(direction);
 
       const nr = state.player.r + delta.dr;
       const nc = state.player.c + delta.dc;
@@ -1231,6 +1542,8 @@
       // Blocked by wall or outside board
       if (state.walls.has(nextKey) || !state.floor.has(nextKey)) {
         drawBoard();
+        triggerPlayerAnim("anim-bump", direction);
+        playSound("bump");
         return;
       }
 
@@ -1246,6 +1559,8 @@
         // Cannot push box into wall, another box, or outside
         if (state.walls.has(beyondKey) || state.boxes.has(beyondKey) || !state.floor.has(beyondKey)) {
           drawBoard();
+          triggerPlayerAnim("anim-bump", direction);
+          playSound("bump");
           return;
         }
 
@@ -1258,14 +1573,16 @@
       state.history.push({
         player: { ...state.player },
         facing: prevFacing,
-        boxes: new Set(state.boxes),
+        facingAngle: prevFacingAngle,
+        boxes: new Map(state.boxes),
         moves: state.moves,
         pushes: state.pushes
       });
 
       if (pushed) {
+        const boxId = state.boxes.get(pushedFrom);
         state.boxes.delete(pushedFrom);
-        state.boxes.add(pushedTo);
+        state.boxes.set(pushedTo, boxId);
         state.pushes += 1;
       }
 
@@ -1273,7 +1590,16 @@
       state.moves += 1;
 
       drawBoard();
-      checkWin();
+      triggerPlayerAnim(pushed ? "anim-push" : "anim-step", direction);
+
+      const won = checkWin();
+      if (!won) {
+        if (pushed && state.goals.has(pushedTo)) {
+          playSound("goal");
+        } else {
+          playSound(pushed ? "push" : "step");
+        }
+      }
     }
 
     function undoMove() {
@@ -1282,11 +1608,14 @@
       const prev = state.history.pop();
       state.player = prev.player;
       state.facing = prev.facing;
+      state.facingAngle = prev.facingAngle;
       state.boxes = prev.boxes;
       state.moves = prev.moves;
       state.pushes = prev.pushes;
 
       drawBoard();
+      triggerPlayerAnim("anim-step");
+      playSound("undo");
     }
 
     function checkWin() {
@@ -1307,6 +1636,7 @@
       winSummary.textContent = `Solved in ${state.moves} move${state.moves === 1 ? "" : "s"} and ${state.pushes} push${state.pushes === 1 ? "" : "es"}.`;
       nextWinBtn.textContent = isFinalLevel ? "Back to Level 1" : "Next Level \u2192";
       winOverlay.classList.add("visible");
+      playSound("win");
       return true;
     }
 
@@ -1335,7 +1665,11 @@
         movePlayer("right");
       } else if (k === "r") {
         e.preventDefault();
+        playSound("restart");
         loadLevel(state.levelIndex);
+      } else if (k === "m") {
+        e.preventDefault();
+        toggleSound();
       } else if ((k === "enter" || k === " ") && state.won) {
         e.preventDefault();
         const nextIdx = state.levelIndex === LEVELS.length - 1 ? 0 : state.levelIndex + 1;
@@ -1359,11 +1693,17 @@
     });
     restartBtn.addEventListener("click", (e) => {
       e.currentTarget.blur();
+      playSound("restart");
       loadLevel(state.levelIndex);
+    });
+    soundBtn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      toggleSound();
     });
 
     replayWinBtn.addEventListener("click", (e) => {
       e.currentTarget.blur();
+      playSound("restart");
       loadLevel(state.levelIndex);
     });
     nextWinBtn.addEventListener("click", (e) => {
@@ -1392,6 +1732,7 @@
     window.addEventListener("resize", updateTileSize);
 
     // Initialize game
+    updateSoundUI();
     loadLevel(0);
   </script>
 </body>
