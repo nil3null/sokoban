@@ -1144,6 +1144,8 @@
       }
     ];
 
+    const STORAGE_KEY = "sokoban_progress_v1";
+
     const DIRECTIONS = {
       up:    { dr: -1, dc: 0, angle: 180 },
       down:  { dr: 1,  dc: 0, angle: 0 },
@@ -1285,9 +1287,138 @@
     function toggleSound() {
       state.soundEnabled = !state.soundEnabled;
       updateSoundUI();
+      saveProgress();
       if (state.soundEnabled) {
         playSound("step");
       }
+    }
+
+    function serializeSnapshot(snapshot) {
+      return {
+        player: { r: snapshot.player.r, c: snapshot.player.c },
+        facing: snapshot.facing,
+        facingAngle: snapshot.facingAngle,
+        boxes: Array.from(snapshot.boxes.entries()),
+        moves: snapshot.moves,
+        pushes: snapshot.pushes
+      };
+    }
+
+    function buildProgressPayload(includeHistory = true) {
+      const level = LEVELS[state.levelIndex];
+      return {
+        version: 1,
+        levelIndex: state.levelIndex,
+        completedLevels: Array.from(state.completedLevels).sort((a, b) => a - b),
+        soundEnabled: state.soundEnabled,
+        currentLevelState: {
+          levelIndex: state.levelIndex,
+          mapSignature: level.map.join("\n"),
+          ...serializeSnapshot(state),
+          won: state.won,
+          history: includeHistory ? state.history.map(serializeSnapshot) : []
+        }
+      };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(buildProgressPayload(true)));
+      } catch (_) {
+        // Retry without undo history if storage quota is exceeded
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(buildProgressPayload(false)));
+        } catch (_) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+    }
+
+    function readStoredProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function parseSavedSnapshot(raw, expectedBoxCount) {
+      if (!raw || typeof raw !== "object") return null;
+
+      if (!raw.player || !Number.isInteger(raw.player.r) || !Number.isInteger(raw.player.c)) {
+        return null;
+      }
+      const playerKey = key(raw.player.r, raw.player.c);
+      if (!state.floor.has(playerKey)) return null;
+
+      if (!Array.isArray(raw.boxes) || raw.boxes.length !== expectedBoxCount) {
+        return null;
+      }
+      const boxes = new Map();
+      const seenBoxIds = new Set();
+      for (const entry of raw.boxes) {
+        if (!Array.isArray(entry) || entry.length !== 2) return null;
+        const [boxKey, boxId] = entry;
+        if (typeof boxKey !== "string" || !state.floor.has(boxKey) || boxes.has(boxKey)) {
+          return null;
+        }
+        if (!Number.isInteger(boxId) || boxId < 0 || boxId >= expectedBoxCount || seenBoxIds.has(boxId)) {
+          return null;
+        }
+        seenBoxIds.add(boxId);
+        boxes.set(boxKey, boxId);
+      }
+
+      if (boxes.has(playerKey)) return null;
+
+      const facing = typeof raw.facing === "string" && DIRECTIONS[raw.facing] ? raw.facing : "down";
+      const facingAngle = Number.isFinite(raw.facingAngle) ? raw.facingAngle : DIRECTIONS[facing].angle;
+      const moves = Number.isInteger(raw.moves) && raw.moves >= 0 ? raw.moves : 0;
+      const pushes = Number.isInteger(raw.pushes) && raw.pushes >= 0 ? raw.pushes : 0;
+
+      return {
+        player: { r: raw.player.r, c: raw.player.c },
+        facing,
+        facingAngle,
+        boxes,
+        moves,
+        pushes
+      };
+    }
+
+    function applySavedLevelState(savedState) {
+      if (!savedState || typeof savedState !== "object") return false;
+      if (savedState.levelIndex !== state.levelIndex) return false;
+      if (savedState.mapSignature !== LEVELS[state.levelIndex].map.join("\n")) return false;
+
+      const expectedBoxCount = state.boxes.size;
+      const snapshot = parseSavedSnapshot(savedState, expectedBoxCount);
+      if (!snapshot) return false;
+
+      const history = [];
+      if (Array.isArray(savedState.history)) {
+        for (const item of savedState.history) {
+          const parsedItem = parseSavedSnapshot(item, expectedBoxCount);
+          if (!parsedItem) return false;
+          history.push(parsedItem);
+        }
+      }
+
+      state.player = snapshot.player;
+      state.facing = snapshot.facing;
+      state.facingAngle = snapshot.facingAngle;
+      state.boxes = snapshot.boxes;
+      state.moves = snapshot.moves;
+      state.pushes = snapshot.pushes;
+      state.history = history;
+
+      const allGoalsCovered =
+        state.goals.size > 0 && Array.from(state.goals).every((goalKey) => state.boxes.has(goalKey));
+      state.won = Boolean(savedState.won) && allGoalsCovered;
+      return true;
     }
 
     function setFacing(direction) {
@@ -1385,7 +1516,7 @@
         `;
         slot.appendChild(box);
         entityLayerEl.appendChild(slot);
-        boxEls.set(boxId, { slot, box, check: box.querySelector(".box-check"), onGoal: false });
+        boxEls.set(boxId, { slot, box, check: box.querySelector(".box-check"), onGoal: state.goals.has(k) });
       }
 
       playerSlotEl = document.createElement("div");
@@ -1412,7 +1543,7 @@
       });
     }
 
-    function loadLevel(index) {
+    function loadLevel(index, { save = true, savedState = null } = {}) {
       state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
       const level = LEVELS[state.levelIndex];
       const map = level.map;
@@ -1455,10 +1586,20 @@
       }
 
       state.floor = computeInteriorFloor(state.rows, state.cols, state.walls, state.player);
+      if (savedState) {
+        applySavedLevelState(savedState);
+      }
+
       winOverlay.classList.remove("visible");
       updateTileSize();
       buildBoardStructure();
       drawBoard();
+      if (state.won) {
+        showWinOverlay();
+      }
+      if (save) {
+        saveProgress();
+      }
     }
 
     function createPlayerMarkup(angle) {
@@ -1593,6 +1734,7 @@
       triggerPlayerAnim(pushed ? "anim-push" : "anim-step", direction);
 
       const won = checkWin();
+      saveProgress();
       if (!won) {
         if (pushed && state.goals.has(pushedTo)) {
           playSound("goal");
@@ -1614,8 +1756,20 @@
       state.pushes = prev.pushes;
 
       drawBoard();
+      saveProgress();
       triggerPlayerAnim("anim-step");
       playSound("undo");
+    }
+
+    function showWinOverlay() {
+      solvedBadgeEl.classList.add("visible");
+      undoBtn.disabled = true;
+
+      const isFinalLevel = state.levelIndex === LEVELS.length - 1;
+      winHeading.textContent = isFinalLevel ? "All Levels Complete!" : "Level Complete!";
+      winSummary.textContent = `Solved in ${state.moves} move${state.moves === 1 ? "" : "s"} and ${state.pushes} push${state.pushes === 1 ? "" : "es"}.`;
+      nextWinBtn.textContent = isFinalLevel ? "Back to Level 1" : "Next Level \u2192";
+      winOverlay.classList.add("visible");
     }
 
     function checkWin() {
@@ -1628,14 +1782,7 @@
 
       state.won = true;
       state.completedLevels.add(state.levelIndex);
-      solvedBadgeEl.classList.add("visible");
-      undoBtn.disabled = true;
-
-      const isFinalLevel = state.levelIndex === LEVELS.length - 1;
-      winHeading.textContent = isFinalLevel ? "All Levels Complete!" : "Level Complete!";
-      winSummary.textContent = `Solved in ${state.moves} move${state.moves === 1 ? "" : "s"} and ${state.pushes} push${state.pushes === 1 ? "" : "es"}.`;
-      nextWinBtn.textContent = isFinalLevel ? "Back to Level 1" : "Next Level \u2192";
-      winOverlay.classList.add("visible");
+      showWinOverlay();
       playSound("win");
       return true;
     }
@@ -1731,9 +1878,34 @@
 
     window.addEventListener("resize", updateTileSize);
 
-    // Initialize game
-    updateSoundUI();
-    loadLevel(0);
+    // Initialize game from saved progress if available
+    function initGame() {
+      const saved = readStoredProgress();
+      let initialLevelIndex = 0;
+      let savedLevelState = null;
+
+      if (saved) {
+        if (Array.isArray(saved.completedLevels)) {
+          state.completedLevels = new Set(
+            saved.completedLevels.filter(
+              (idx) => Number.isInteger(idx) && idx >= 0 && idx < LEVELS.length
+            )
+          );
+        }
+        if (typeof saved.soundEnabled === "boolean") {
+          state.soundEnabled = saved.soundEnabled;
+        }
+        if (Number.isInteger(saved.levelIndex) && saved.levelIndex >= 0 && saved.levelIndex < LEVELS.length) {
+          initialLevelIndex = saved.levelIndex;
+        }
+        savedLevelState = saved.currentLevelState || null;
+      }
+
+      updateSoundUI();
+      loadLevel(initialLevelIndex, { save: false, savedState: savedLevelState });
+    }
+
+    initGame();
   </script>
 </body>
 </html>
