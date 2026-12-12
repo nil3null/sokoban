@@ -129,6 +129,40 @@
       display: inline-flex;
     }
 
+    .workers-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .workers-pill.visible {
+      display: inline-flex;
+    }
+
+    .expert-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+    }
+
+    .expert-pill.visible {
+      display: inline-flex;
+    }
+
     .stats {
       display: flex;
       align-items: center;
@@ -279,6 +313,92 @@
 
     .player-slot {
       z-index: 3;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    .player-slot.selectable {
+      cursor: pointer;
+    }
+
+    .player-slot.active {
+      z-index: 4;
+    }
+
+    .worker-ring {
+      position: absolute;
+      inset: 6%;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .player-slot.active .worker-ring {
+      opacity: 1;
+      border: 2px solid rgba(56, 189, 248, 0.85);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45), inset 0 0 8px rgba(56, 189, 248, 0.2);
+    }
+
+    .player-slot.waiting .worker-ring {
+      opacity: 0.75;
+      border: 2px dashed rgba(148, 163, 184, 0.55);
+    }
+
+    .player-slot.waiting:hover .worker-ring {
+      opacity: 1;
+      border-color: rgba(125, 211, 252, 0.85);
+    }
+
+    .worker-wait-badge {
+      position: absolute;
+      top: 4%;
+      right: 4%;
+      width: 28%;
+      height: 28%;
+      min-width: 12px;
+      min-height: 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(148, 163, 184, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      pointer-events: none;
+      z-index: 5;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .worker-wait-badge::before,
+    .worker-wait-badge::after {
+      content: "";
+      width: 2px;
+      height: 48%;
+      border-radius: 1px;
+      background: #cbd5e1;
+    }
+
+    .player-slot.waiting .worker-wait-badge {
+      display: flex;
+    }
+
+    .player-slot.waiting .player {
+      filter: grayscale(0.65) brightness(0.74) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+      opacity: 0.85;
+    }
+
+    .player-slot.waiting:hover .player {
+      filter: grayscale(0.2) brightness(0.95) drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+      opacity: 1;
+    }
+
+    .player-slot.waiting:hover .player-anim {
+      transform: scale(1.05);
+    }
+
+    .player-slot.active .player {
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
     }
 
     .tile {
@@ -539,6 +659,171 @@
       margin-top: 4px;
     }
 
+    .level-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    .level-modal[hidden] {
+      display: none;
+    }
+
+    .level-modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: min(82vh, 660px);
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .level-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--panel-border);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .level-modal-header h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .level-modal-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .level-filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(15, 23, 42, 0.55);
+      flex-wrap: wrap;
+    }
+
+    .filter-tab {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.75);
+      border-color: rgba(148, 163, 184, 0.2);
+      color: var(--text-secondary);
+    }
+
+    .filter-tab.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+    }
+
+    .level-grid {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .level-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      text-align: left;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      min-height: 74px;
+    }
+
+    .level-item:hover {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: rgba(148, 163, 184, 0.4);
+    }
+
+    .level-item.current {
+      background: rgba(14, 165, 233, 0.18);
+      border-color: rgba(56, 189, 248, 0.7);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .level-item-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .level-item-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .level-item-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .level-chip {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .level-chip.workers {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .level-chip.cleared {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .level-chip.expert {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+    }
+
+    .level-item-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.25;
+      width: 100%;
+    }
+
     .footer {
       width: 100%;
       display: flex;
@@ -658,6 +943,8 @@
             <span class="level-badge" id="levelDisplay">Level 1 / 12</span>
             <span id="levelTitle">Warm-up</span>
             <span class="solved-pill" id="solvedBadge">Cleared</span>
+            <span class="expert-pill" id="expertBadge">Expert</span>
+            <span class="workers-pill" id="workersBadge">2 Workers · Click to switch</span>
           </div>
         </div>
       </div>
@@ -677,6 +964,7 @@
     <div class="controls-bar">
       <div class="btn-group">
         <button id="prevBtn" type="button" title="Previous Level">&larr; Previous</button>
+        <button id="levelsBtn" type="button" title="Choose Level (L)">Levels</button>
         <button id="nextBtn" type="button" title="Next Level">Next &rarr;</button>
       </div>
       <div class="btn-group">
@@ -732,12 +1020,33 @@
       </div>
       <div class="shortcuts">
         <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+        <span id="switchWorkerShortcut" style="display: none;"><kbd>Tab</kbd> Switch Worker</span>
         <span><kbd>Ctrl+Z</kbd> Undo</span>
         <span><kbd>R</kbd> Restart</span>
+        <span><kbd>L</kbd> Levels</span>
         <span><kbd>M</kbd> Mute</span>
       </div>
     </footer>
   </main>
+
+  <div class="level-modal" id="levelModal" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle" hidden>
+    <div class="level-modal-card">
+      <div class="level-modal-header">
+        <div>
+          <h2 id="levelModalTitle">Choose Level</h2>
+          <p class="level-modal-subtitle" id="levelModalProgress">0 / 55 cleared</p>
+        </div>
+        <button id="closeLevelsBtn" type="button" class="icon-btn" aria-label="Close level selector">&times;</button>
+      </div>
+      <div class="level-filter-tabs" role="tablist" aria-label="Filter levels by worker count">
+        <button type="button" class="filter-tab active" data-filter="all">All</button>
+        <button type="button" class="filter-tab" data-filter="1">1 Worker</button>
+        <button type="button" class="filter-tab" data-filter="2">2 Workers</button>
+        <button type="button" class="filter-tab" data-filter="expert">Expert</button>
+      </div>
+      <div class="level-grid" id="levelGrid"></div>
+    </div>
+  </div>
 
   <script>
     // Levels stored as simple string arrays:
@@ -1141,6 +1450,416 @@
           "# .    # ",
           "######## "
         ]
+      },
+      {
+        name: "Tag Team",
+        map: [
+          " ######## ",
+          " #  .#  # ",
+          "##  $#  # ",
+          "# @ $   # ",
+          "#  ### ## ",
+          "#  . @ #  ",
+          "########  "
+        ]
+      },
+      {
+        name: "Airlock",
+        map: [
+          "##########",
+          "# .  #   #",
+          "# @$ # $ #",
+          "#  $ # . #",
+          "#   .#  @#",
+          "##########"
+        ]
+      },
+      {
+        name: "Double Team",
+        map: [
+          " ######### ",
+          " #  .#   # ",
+          "##  $#   # ",
+          "# @ $   .# ",
+          "#  ###$### ",
+          "#  .  @  # ",
+          "########## "
+        ]
+      },
+      {
+        name: "Twin Wings",
+        map: [
+          " ######## ",
+          " #   #  # ",
+          "##..$   # ",
+          "#@$  #@ # ",
+          "#  ### ## ",
+          "# $   .#  ",
+          "########  "
+        ]
+      },
+      {
+        name: "Twin Corridors",
+        map: [
+          "##########",
+          "#  #. # .#",
+          "# $  @   #",
+          "# @#  # $#",
+          "#  #  #  #",
+          "##########"
+        ]
+      },
+      {
+        name: "Gate Exchange",
+        map: [
+          "##########",
+          "#  # .#  #",
+          "#  $     #",
+          "#  # $#.@#",
+          "#@ #  #  #",
+          "##########"
+        ]
+      },
+      {
+        name: "Bridge Handoff",
+        map: [
+          " ######## ",
+          " # $.#  # ",
+          "##    @ # ",
+          "#.   #$ # ",
+          "#  ### ## ",
+          "#     @#  ",
+          "########  "
+        ]
+      },
+      {
+        name: "Baton Pass",
+        map: [
+          "#########",
+          "#  .#   #",
+          "# @$ $ .#",
+          "#  .#$  #",
+          "#   # @ #",
+          "#########"
+        ]
+      },
+      {
+        name: "Split Alley",
+        map: [
+          " ####### ",
+          " #.    # ",
+          "## ###$# ",
+          "#  $  .# ",
+          "#@ # ### ",
+          "#  # @ # ",
+          "######## "
+        ]
+      },
+      {
+        name: "Crosswalk",
+        map: [
+          " ######## ",
+          " #   # .# ",
+          "##  $   # ",
+          "#.@  # @# ",
+          "#  ###$## ",
+          "#      #  ",
+          "########  "
+        ]
+      },
+      {
+        name: "Midpoint",
+        map: [
+          "##########",
+          "#  #  # .#",
+          "# .  $$  #",
+          "#  #  #  #",
+          "# @#  # @#",
+          "##########"
+        ]
+      },
+      {
+        name: "Mirror Shift",
+        map: [
+          " ######## ",
+          " #  .#  # ",
+          "## $ #  # ",
+          "# @  $ .# ",
+          "# .###$## ",
+          "#    @  # ",
+          "######### "
+        ]
+      },
+      {
+        name: "Long Haul",
+        map: [
+          "##########",
+          "#@ #  #  #",
+          "#  $  $ .#",
+          "# .#  #  #",
+          "#@ #  #  #",
+          "##########"
+        ]
+      },
+      {
+        name: "Side Passage",
+        map: [
+          " ######### ",
+          " #  @#.  # ",
+          "##   #$ @# ",
+          "# $###.# # ",
+          "# $      # ",
+          "#. # #   # ",
+          "########## "
+        ]
+      },
+      {
+        name: "Tight Quarter",
+        map: [
+          "  ######## ",
+          "###  #  @# ",
+          "#@$ .$.. # ",
+          "# .#   # # ",
+          "# $### $ # ",
+          "# $. #   # ",
+          "########## "
+        ]
+      },
+      {
+        name: "Pillar Dance",
+        map: [
+          " ######### ",
+          " #   #   # ",
+          "##@$ #$$.# ",
+          "# .### #@# ",
+          "#  .     # ",
+          "#  # #   # ",
+          "########## "
+        ]
+      },
+      {
+        name: "Crossroads",
+        map: [
+          "  ######## ",
+          "###  #   # ",
+          "#  . .  .# ",
+          "#  # $ #$# ",
+          "# @### $ # ",
+          "#  $.#@  # ",
+          "########## "
+        ]
+      },
+      {
+        name: "Switchback Duo",
+        map: [
+          " ######### ",
+          " #  @#  .# ",
+          "##   #  $# ",
+          "#  ### #.# ",
+          "#.$   $ @# ",
+          "#  # #   # ",
+          "########## "
+        ]
+      },
+      {
+        name: "Vault Crossing",
+        map: [
+          "  ######## ",
+          "###  #   # ",
+          "# $  .  $# ",
+          "#  #   #@# ",
+          "#@$###. .# ",
+          "#    #   # ",
+          "########## "
+        ]
+      },
+      {
+        name: "Dual Alcove",
+        map: [
+          " ######### ",
+          " #   #   # ",
+          "## $ # $.# ",
+          "#  ### # # ",
+          "#    @ .$# ",
+          "#@.# #   # ",
+          "########## "
+        ]
+      },
+      {
+        name: "Bottleneck",
+        map: [
+          " ######### ",
+          " #@  #   # ",
+          "##$#   # # ",
+          "#  $ #   # ",
+          "# .### ### ",
+          "#.$@  .  # ",
+          "########## "
+        ]
+      },
+      {
+        name: "Narrow Gate",
+        map: [
+          " ######### ",
+          " #   #.  # ",
+          "##.# $ # # ",
+          "# $  #$  # ",
+          "#  ### ### ",
+          "# . @   @# ",
+          "########## "
+        ]
+      },
+      {
+        name: "Grand Relay",
+        map: [
+          " ######### ",
+          " #   #   # ",
+          "##$# $ # # ",
+          "# @. #   # ",
+          "# $###.### ",
+          "#  $.@$..# ",
+          "########## "
+        ]
+      },
+      {
+        name: "Tight Pocket",
+        expert: true,
+        map: [
+          " #######  ",
+          " #     ## ",
+          "## ###  # ",
+          "#@$ #   # ",
+          "# *..   # ",
+          "### # ### ",
+          "  #  $#   ",
+          "  #   #   ",
+          "  #####   "
+        ]
+      },
+      {
+        name: "Inner Loop",
+        expert: true,
+        map: [
+          "  ####### ",
+          "  #    @# ",
+          "###$###$# ",
+          "# $   ..# ",
+          "# # # *.# ",
+          "#   ### # ",
+          "###     # ",
+          "  ####### "
+        ]
+      },
+      {
+        name: "Pillar Vault",
+        expert: true,
+        map: [
+          "  ######  ",
+          "###    #  ",
+          "#@$$# $## ",
+          "# # # *.# ",
+          "#     ..# ",
+          "### # ### ",
+          "  #   #   ",
+          "  #####   "
+        ]
+      },
+      {
+        name: "Chamber Lock",
+        expert: true,
+        map: [
+          " ######## ",
+          " #   #  # ",
+          "##$#    # ",
+          "# $..## # ",
+          "#  .*   # ",
+          "###$# ### ",
+          "  #@  #   ",
+          "  #####   "
+        ]
+      },
+      {
+        name: "Corner Bastion",
+        expert: true,
+        map: [
+          "  #######",
+          "  #  #  #",
+          "###  #  #",
+          "# @*.#  #",
+          "#  #$+###",
+          "# $#.$#  ",
+          "#     #  ",
+          "#######  "
+        ]
+      },
+      {
+        name: "L-Wing Lock",
+        expert: true,
+        map: [
+          " #######  ",
+          " #  #  #  ",
+          "##$.#  ## ",
+          "#@$.# $@# ",
+          "#  .##. # ",
+          "###$ # ## ",
+          "  #     # ",
+          "  ####### "
+        ]
+      },
+      {
+        name: "Bridge Choke",
+        expert: true,
+        map: [
+          "##########",
+          "#  .#.   #",
+          "#  .#.@$ #",
+          "###@## ###",
+          "# $$## $ #",
+          "#        #",
+          "##########"
+        ]
+      },
+      {
+        name: "Stepped Gate",
+        expert: true,
+        map: [
+          "  ####### ",
+          "###  #  # ",
+          "# $ .#  # ",
+          "# # ..### ",
+          "#@$ #.$ # ",
+          "###$ ## # ",
+          "  #  @  # ",
+          "  ####### "
+        ]
+      },
+      {
+        name: "Iron Loop",
+        expert: true,
+        map: [
+          " ######## ",
+          " #   #@ # ",
+          "## #$.$ # ",
+          "#  ..#$## ",
+          "#  .$# @# ",
+          "###   # # ",
+          "  #     # ",
+          "  ####### "
+        ]
+      },
+      {
+        name: "Grand Crucible",
+        expert: true,
+        map: [
+          " ######### ",
+          " #@  #   # ",
+          "##$#   # # ",
+          "#   ###  # ",
+          "# $.. .  # ",
+          "###  #$### ",
+          "  # *@ #   ",
+          "  ######   "
+        ]
       }
     ];
 
@@ -1161,9 +1880,8 @@
       floor: new Set(),
       goals: new Set(),
       boxes: new Map(),
-      player: { r: 0, c: 0 },
-      facing: "down",
-      facingAngle: 0,
+      workers: [],
+      activeWorkerIndex: 0,
       moves: 0,
       pushes: 0,
       history: [],
@@ -1176,9 +1894,12 @@
     const levelDisplayEl = document.getElementById("levelDisplay");
     const levelTitleEl = document.getElementById("levelTitle");
     const solvedBadgeEl = document.getElementById("solvedBadge");
+    const expertBadgeEl = document.getElementById("expertBadge");
+    const workersBadgeEl = document.getElementById("workersBadge");
     const movesCountEl = document.getElementById("movesCount");
     const pushesCountEl = document.getElementById("pushesCount");
     const prevBtn = document.getElementById("prevBtn");
+    const levelsBtn = document.getElementById("levelsBtn");
     const nextBtn = document.getElementById("nextBtn");
     const undoBtn = document.getElementById("undoBtn");
     const restartBtn = document.getElementById("restartBtn");
@@ -1190,11 +1911,17 @@
     const winSummary = document.getElementById("winSummary");
     const nextWinBtn = document.getElementById("nextWinBtn");
     const replayWinBtn = document.getElementById("replayWinBtn");
+    const levelModal = document.getElementById("levelModal");
+    const levelGridEl = document.getElementById("levelGrid");
+    const levelModalProgressEl = document.getElementById("levelModalProgress");
+    const closeLevelsBtn = document.getElementById("closeLevelsBtn");
+    const switchWorkerShortcutEl = document.getElementById("switchWorkerShortcut");
+    const filterTabEls = Array.from(document.querySelectorAll(".filter-tab"));
+
+    let activeLevelFilter = "all";
 
     let entityLayerEl = null;
-    let playerSlotEl = null;
-    let playerAnimEl = null;
-    let playerRotEl = null;
+    let playerEls = [];
     let boxEls = new Map();
     let audioCtx = null;
 
@@ -1256,6 +1983,8 @@
           playTone(ctx, { freqStart: 95, freqEnd: 62, duration: 0.065, type: "sawtooth", gain: 0.05 });
         } else if (type === "undo") {
           playTone(ctx, { freqStart: 340, freqEnd: 230, duration: 0.075, type: "sine", gain: 0.06 });
+        } else if (type === "switch") {
+          playTone(ctx, { freqStart: 420, freqEnd: 580, duration: 0.06, type: "sine", gain: 0.055 });
         } else if (type === "restart") {
           playTone(ctx, { freqStart: 320, freqEnd: 180, duration: 0.1, type: "triangle", gain: 0.065 });
         } else if (type === "win") {
@@ -1295,9 +2024,14 @@
 
     function serializeSnapshot(snapshot) {
       return {
-        player: { r: snapshot.player.r, c: snapshot.player.c },
-        facing: snapshot.facing,
-        facingAngle: snapshot.facingAngle,
+        workers: snapshot.workers.map((w) => ({
+          id: w.id,
+          r: w.r,
+          c: w.c,
+          facing: w.facing,
+          facingAngle: w.facingAngle
+        })),
+        activeWorkerIndex: snapshot.activeWorkerIndex,
         boxes: Array.from(snapshot.boxes.entries()),
         moves: snapshot.moves,
         pushes: snapshot.pushes
@@ -1345,14 +2079,46 @@
       }
     }
 
-    function parseSavedSnapshot(raw, expectedBoxCount) {
+    function parseSavedSnapshot(raw, expectedBoxCount, expectedWorkerCount) {
       if (!raw || typeof raw !== "object") return null;
 
-      if (!raw.player || !Number.isInteger(raw.player.r) || !Number.isInteger(raw.player.c)) {
+      let rawWorkers = null;
+      if (Array.isArray(raw.workers)) {
+        rawWorkers = raw.workers;
+      } else if (expectedWorkerCount === 1 && raw.player) {
+        rawWorkers = [
+          {
+            id: 0,
+            r: raw.player.r,
+            c: raw.player.c,
+            facing: raw.facing,
+            facingAngle: raw.facingAngle
+          }
+        ];
+      } else {
         return null;
       }
-      const playerKey = key(raw.player.r, raw.player.c);
-      if (!state.floor.has(playerKey)) return null;
+
+      if (rawWorkers.length !== expectedWorkerCount) return null;
+
+      const workers = [];
+      const seenWorkerKeys = new Set();
+      for (let i = 0; i < rawWorkers.length; i++) {
+        const w = rawWorkers[i];
+        if (!w || !Number.isInteger(w.r) || !Number.isInteger(w.c)) return null;
+        const wk = key(w.r, w.c);
+        if (!state.floor.has(wk) || seenWorkerKeys.has(wk)) return null;
+        seenWorkerKeys.add(wk);
+        const facing = typeof w.facing === "string" && DIRECTIONS[w.facing] ? w.facing : "down";
+        const facingAngle = Number.isFinite(w.facingAngle) ? w.facingAngle : DIRECTIONS[facing].angle;
+        workers.push({
+          id: Number.isInteger(w.id) ? w.id : i,
+          r: w.r,
+          c: w.c,
+          facing,
+          facingAngle
+        });
+      }
 
       if (!Array.isArray(raw.boxes) || raw.boxes.length !== expectedBoxCount) {
         return null;
@@ -1362,7 +2128,12 @@
       for (const entry of raw.boxes) {
         if (!Array.isArray(entry) || entry.length !== 2) return null;
         const [boxKey, boxId] = entry;
-        if (typeof boxKey !== "string" || !state.floor.has(boxKey) || boxes.has(boxKey)) {
+        if (
+          typeof boxKey !== "string" ||
+          !state.floor.has(boxKey) ||
+          boxes.has(boxKey) ||
+          seenWorkerKeys.has(boxKey)
+        ) {
           return null;
         }
         if (!Number.isInteger(boxId) || boxId < 0 || boxId >= expectedBoxCount || seenBoxIds.has(boxId)) {
@@ -1372,17 +2143,18 @@
         boxes.set(boxKey, boxId);
       }
 
-      if (boxes.has(playerKey)) return null;
-
-      const facing = typeof raw.facing === "string" && DIRECTIONS[raw.facing] ? raw.facing : "down";
-      const facingAngle = Number.isFinite(raw.facingAngle) ? raw.facingAngle : DIRECTIONS[facing].angle;
+      const activeWorkerIndex =
+        Number.isInteger(raw.activeWorkerIndex) &&
+        raw.activeWorkerIndex >= 0 &&
+        raw.activeWorkerIndex < expectedWorkerCount
+          ? raw.activeWorkerIndex
+          : 0;
       const moves = Number.isInteger(raw.moves) && raw.moves >= 0 ? raw.moves : 0;
       const pushes = Number.isInteger(raw.pushes) && raw.pushes >= 0 ? raw.pushes : 0;
 
       return {
-        player: { r: raw.player.r, c: raw.player.c },
-        facing,
-        facingAngle,
+        workers,
+        activeWorkerIndex,
         boxes,
         moves,
         pushes
@@ -1395,21 +2167,21 @@
       if (savedState.mapSignature !== LEVELS[state.levelIndex].map.join("\n")) return false;
 
       const expectedBoxCount = state.boxes.size;
-      const snapshot = parseSavedSnapshot(savedState, expectedBoxCount);
+      const expectedWorkerCount = state.workers.length;
+      const snapshot = parseSavedSnapshot(savedState, expectedBoxCount, expectedWorkerCount);
       if (!snapshot) return false;
 
       const history = [];
       if (Array.isArray(savedState.history)) {
         for (const item of savedState.history) {
-          const parsedItem = parseSavedSnapshot(item, expectedBoxCount);
+          const parsedItem = parseSavedSnapshot(item, expectedBoxCount, expectedWorkerCount);
           if (!parsedItem) return false;
           history.push(parsedItem);
         }
       }
 
-      state.player = snapshot.player;
-      state.facing = snapshot.facing;
-      state.facingAngle = snapshot.facingAngle;
+      state.workers = snapshot.workers;
+      state.activeWorkerIndex = snapshot.activeWorkerIndex;
       state.boxes = snapshot.boxes;
       state.moves = snapshot.moves;
       state.pushes = snapshot.pushes;
@@ -1421,30 +2193,62 @@
       return true;
     }
 
-    function setFacing(direction) {
-      state.facing = direction;
-      const targetBase = DIRECTIONS[direction].angle;
-      let diff = ((targetBase - state.facingAngle + 540) % 360) - 180;
-      if (diff === -180) diff = 180;
-      state.facingAngle += diff;
+    function getActiveWorker() {
+      return state.workers[state.activeWorkerIndex] || state.workers[0] || null;
     }
 
-    function triggerPlayerAnim(animClass, direction) {
-      if (!playerAnimEl) return;
-      playerAnimEl.classList.remove("anim-step", "anim-push", "anim-bump");
+    function hasWorkerAt(tileKey, excludeIndex = -1) {
+      return state.workers.some((w, idx) => idx !== excludeIndex && key(w.r, w.c) === tileKey);
+    }
+
+    function activateWorker(index) {
+      if (state.won) return;
+      if (index < 0 || index >= state.workers.length || index === state.activeWorkerIndex) return;
+      state.activeWorkerIndex = index;
+      drawBoard();
+      saveProgress();
+      playSound("switch");
+    }
+
+    function activateNextWorker(step = 1) {
+      if (state.won || state.workers.length < 2) return;
+      const nextIndex =
+        (state.activeWorkerIndex + step + state.workers.length) % state.workers.length;
+      activateWorker(nextIndex);
+    }
+
+    function setWorkerFacing(worker, direction) {
+      worker.facing = direction;
+      const targetBase = DIRECTIONS[direction].angle;
+      let diff = ((targetBase - worker.facingAngle + 540) % 360) - 180;
+      if (diff === -180) diff = 180;
+      worker.facingAngle += diff;
+    }
+
+    function triggerPlayerAnim(workerIndex, animClass, direction) {
+      const entry = playerEls[workerIndex];
+      if (!entry || !entry.anim) return;
+      const animEl = entry.anim;
+      animEl.classList.remove("anim-step", "anim-push", "anim-bump");
       if (animClass === "anim-bump" && direction) {
         const d = DIRECTIONS[direction];
-        playerAnimEl.style.setProperty("--bump-x", `${d.dc * 7}px`);
-        playerAnimEl.style.setProperty("--bump-y", `${d.dr * 7}px`);
+        animEl.style.setProperty("--bump-x", `${d.dc * 7}px`);
+        animEl.style.setProperty("--bump-y", `${d.dr * 7}px`);
       }
-      void playerAnimEl.offsetWidth;
-      playerAnimEl.classList.add(animClass);
+      void animEl.offsetWidth;
+      animEl.classList.add(animClass);
     }
 
-    function computeInteriorFloor(rows, cols, walls, startPos) {
+    function computeInteriorFloor(rows, cols, walls, startPositions) {
       const floor = new Set();
-      const queue = [startPos];
-      floor.add(key(startPos.r, startPos.c));
+      const queue = [];
+      for (const pos of startPositions) {
+        const k = key(pos.r, pos.c);
+        if (!floor.has(k)) {
+          floor.add(k);
+          queue.push({ r: pos.r, c: pos.c });
+        }
+      }
 
       while (queue.length > 0) {
         const curr = queue.shift();
@@ -1519,17 +2323,38 @@
         boxEls.set(boxId, { slot, box, check: box.querySelector(".box-check"), onGoal: state.goals.has(k) });
       }
 
-      playerSlotEl = document.createElement("div");
-      playerSlotEl.className = "entity-slot player-slot no-transition";
-      playerSlotEl.style.transform = `translate3d(calc(${state.player.c} * var(--tile-size)), calc(${state.player.r} * var(--tile-size)), 0)`;
+      playerEls = [];
+      const isMultiWorker = state.workers.length > 1;
+      state.workers.forEach((worker, idx) => {
+        const slot = document.createElement("div");
+        slot.className = "entity-slot player-slot no-transition";
+        slot.style.transform = `translate3d(calc(${worker.c} * var(--tile-size)), calc(${worker.r} * var(--tile-size)), 0)`;
 
-      playerAnimEl = document.createElement("div");
-      playerAnimEl.className = "player-anim";
-      playerAnimEl.innerHTML = createPlayerMarkup(state.facingAngle);
-      playerRotEl = playerAnimEl.querySelector(".player");
+        if (isMultiWorker) {
+          const ring = document.createElement("div");
+          ring.className = "worker-ring";
+          slot.appendChild(ring);
 
-      playerSlotEl.appendChild(playerAnimEl);
-      entityLayerEl.appendChild(playerSlotEl);
+          const waitBadge = document.createElement("div");
+          waitBadge.className = "worker-wait-badge";
+          waitBadge.setAttribute("aria-hidden", "true");
+          slot.appendChild(waitBadge);
+
+          slot.addEventListener("click", (e) => {
+            e.stopPropagation();
+            activateWorker(idx);
+          });
+        }
+
+        const anim = document.createElement("div");
+        anim.className = "player-anim";
+        anim.innerHTML = createPlayerMarkup(worker.facingAngle);
+        const rot = anim.querySelector(".player");
+
+        slot.appendChild(anim);
+        entityLayerEl.appendChild(slot);
+        playerEls.push({ slot, anim, rot });
+      });
       fragment.appendChild(entityLayerEl);
 
       boardEl.replaceChildren(fragment);
@@ -1553,15 +2378,15 @@
       state.walls = new Set();
       state.goals = new Set();
       state.boxes = new Map();
-      state.player = { r: 0, c: 0 };
-      state.facing = "down";
-      state.facingAngle = DIRECTIONS.down.angle;
+      state.workers = [];
+      state.activeWorkerIndex = 0;
       state.moves = 0;
       state.pushes = 0;
       state.history = [];
       state.won = false;
 
       let nextBoxId = 0;
+      let nextWorkerId = 0;
       for (let r = 0; r < state.rows; r++) {
         const row = map[r];
         for (let c = 0; c < row.length; c++) {
@@ -1574,18 +2399,30 @@
           } else if (ch === "$") {
             state.boxes.set(k, nextBoxId++);
           } else if (ch === "@") {
-            state.player = { r, c };
+            state.workers.push({
+              id: nextWorkerId++,
+              r,
+              c,
+              facing: "down",
+              facingAngle: DIRECTIONS.down.angle
+            });
           } else if (ch === "*") {
             state.boxes.set(k, nextBoxId++);
             state.goals.add(k);
           } else if (ch === "+") {
-            state.player = { r, c };
+            state.workers.push({
+              id: nextWorkerId++,
+              r,
+              c,
+              facing: "down",
+              facingAngle: DIRECTIONS.down.angle
+            });
             state.goals.add(k);
           }
         }
       }
 
-      state.floor = computeInteriorFloor(state.rows, state.cols, state.walls, state.player);
+      state.floor = computeInteriorFloor(state.rows, state.cols, state.walls, state.workers);
       if (savedState) {
         applySavedLevelState(savedState);
       }
@@ -1625,7 +2462,7 @@
     }
 
     function drawBoard() {
-      if (!entityLayerEl || !playerSlotEl) {
+      if (!entityLayerEl || playerEls.length !== state.workers.length) {
         buildBoardStructure();
       }
 
@@ -1647,15 +2484,46 @@
         entry.onGoal = onGoal;
       }
 
-      playerSlotEl.style.transform = `translate3d(calc(${state.player.c} * var(--tile-size)), calc(${state.player.r} * var(--tile-size)), 0)`;
-      if (playerRotEl) {
-        playerRotEl.style.transform = `rotate(${state.facingAngle}deg)`;
-      }
+      const isMultiWorker = state.workers.length > 1;
+      state.workers.forEach((worker, idx) => {
+        const entry = playerEls[idx];
+        if (!entry) return;
+        const isActive = idx === state.activeWorkerIndex;
+        entry.slot.style.transform = `translate3d(calc(${worker.c} * var(--tile-size)), calc(${worker.r} * var(--tile-size)), 0)`;
+        entry.slot.classList.toggle("selectable", isMultiWorker);
+        entry.slot.classList.toggle("active", isMultiWorker && isActive);
+        entry.slot.classList.toggle("waiting", isMultiWorker && !isActive);
+
+        if (isMultiWorker) {
+          entry.slot.title = isActive
+            ? `Worker ${idx + 1} (Active)`
+            : `Click to activate Worker ${idx + 1}`;
+          entry.slot.setAttribute(
+            "aria-label",
+            isActive
+              ? `Worker ${idx + 1}, active`
+              : `Worker ${idx + 1}, waiting. Click to activate.`
+          );
+        } else {
+          entry.slot.removeAttribute("title");
+          entry.slot.removeAttribute("aria-label");
+        }
+
+        if (entry.rot) {
+          entry.rot.style.transform = `rotate(${worker.facingAngle}deg)`;
+        }
+      });
 
       // Update HUD
       levelDisplayEl.textContent = `Level ${state.levelIndex + 1} / ${LEVELS.length}`;
       levelTitleEl.textContent = LEVELS[state.levelIndex].name;
       solvedBadgeEl.classList.toggle("visible", state.completedLevels.has(state.levelIndex));
+      expertBadgeEl.classList.toggle("visible", Boolean(LEVELS[state.levelIndex].expert));
+      workersBadgeEl.classList.toggle("visible", isMultiWorker);
+      switchWorkerShortcutEl.style.display = isMultiWorker ? "" : "none";
+      if (isMultiWorker) {
+        workersBadgeEl.textContent = `${state.workers.length} Workers · Click or Tab to switch`;
+      }
       movesCountEl.textContent = state.moves;
       pushesCountEl.textContent = state.pushes;
 
@@ -1666,24 +2534,26 @@
 
     function movePlayer(direction) {
       if (state.won) return;
+      const worker = getActiveWorker();
+      if (!worker) return;
 
       const delta = DIRECTIONS[direction];
       if (!delta) return;
 
-      const prevFacing = state.facing;
-      const prevFacingAngle = state.facingAngle;
+      const workerIndex = state.activeWorkerIndex;
+      const prevWorkers = state.workers.map((w) => ({ ...w }));
 
-      // Always face the direction the player attempts to move
-      setFacing(direction);
+      // Always face the direction the active worker attempts to move
+      setWorkerFacing(worker, direction);
 
-      const nr = state.player.r + delta.dr;
-      const nc = state.player.c + delta.dc;
+      const nr = worker.r + delta.dr;
+      const nc = worker.c + delta.dc;
       const nextKey = key(nr, nc);
 
-      // Blocked by wall or outside board
-      if (state.walls.has(nextKey) || !state.floor.has(nextKey)) {
+      // Blocked by wall, outside board, or another worker
+      if (state.walls.has(nextKey) || !state.floor.has(nextKey) || hasWorkerAt(nextKey, workerIndex)) {
         drawBoard();
-        triggerPlayerAnim("anim-bump", direction);
+        triggerPlayerAnim(workerIndex, "anim-bump", direction);
         playSound("bump");
         return;
       }
@@ -1697,10 +2567,15 @@
         const bc = nc + delta.dc;
         const beyondKey = key(br, bc);
 
-        // Cannot push box into wall, another box, or outside
-        if (state.walls.has(beyondKey) || state.boxes.has(beyondKey) || !state.floor.has(beyondKey)) {
+        // Cannot push box into wall, another box, another worker, or outside
+        if (
+          state.walls.has(beyondKey) ||
+          state.boxes.has(beyondKey) ||
+          !state.floor.has(beyondKey) ||
+          hasWorkerAt(beyondKey, workerIndex)
+        ) {
           drawBoard();
-          triggerPlayerAnim("anim-bump", direction);
+          triggerPlayerAnim(workerIndex, "anim-bump", direction);
           playSound("bump");
           return;
         }
@@ -1712,9 +2587,8 @@
 
       // Save snapshot for undo
       state.history.push({
-        player: { ...state.player },
-        facing: prevFacing,
-        facingAngle: prevFacingAngle,
+        workers: prevWorkers,
+        activeWorkerIndex: workerIndex,
         boxes: new Map(state.boxes),
         moves: state.moves,
         pushes: state.pushes
@@ -1727,11 +2601,12 @@
         state.pushes += 1;
       }
 
-      state.player = { r: nr, c: nc };
+      worker.r = nr;
+      worker.c = nc;
       state.moves += 1;
 
       drawBoard();
-      triggerPlayerAnim(pushed ? "anim-push" : "anim-step", direction);
+      triggerPlayerAnim(workerIndex, pushed ? "anim-push" : "anim-step", direction);
 
       const won = checkWin();
       saveProgress();
@@ -1748,16 +2623,15 @@
       if (state.history.length === 0 || state.won) return;
 
       const prev = state.history.pop();
-      state.player = prev.player;
-      state.facing = prev.facing;
-      state.facingAngle = prev.facingAngle;
+      state.workers = prev.workers;
+      state.activeWorkerIndex = prev.activeWorkerIndex;
       state.boxes = prev.boxes;
       state.moves = prev.moves;
       state.pushes = prev.pushes;
 
       drawBoard();
       saveProgress();
-      triggerPlayerAnim("anim-step");
+      triggerPlayerAnim(state.activeWorkerIndex, "anim-step");
       playSound("undo");
     }
 
@@ -1787,8 +2661,120 @@
       return true;
     }
 
+    function getLevelWorkerCount(level) {
+      let count = 0;
+      for (const row of level.map) {
+        for (const ch of row) {
+          if (ch === "@" || ch === "+") count++;
+        }
+      }
+      return count;
+    }
+
+    function renderLevelGrid() {
+      let oneWorkerCount = 0;
+      let twoWorkerCount = 0;
+      let expertCount = 0;
+      const workerCounts = LEVELS.map((level) => {
+        const count = getLevelWorkerCount(level);
+        if (count > 1) twoWorkerCount++;
+        else oneWorkerCount++;
+        if (level.expert) expertCount++;
+        return count;
+      });
+
+      levelModalProgressEl.textContent = `${state.completedLevels.size} / ${LEVELS.length} cleared`;
+      filterTabEls.forEach((tab) => {
+        const f = tab.dataset.filter;
+        tab.classList.toggle("active", f === activeLevelFilter);
+        if (f === "all") tab.textContent = `All (${LEVELS.length})`;
+        else if (f === "1") tab.textContent = `1 Worker (${oneWorkerCount})`;
+        else if (f === "2") tab.textContent = `2 Workers (${twoWorkerCount})`;
+        else if (f === "expert") tab.textContent = `Expert (${expertCount})`;
+      });
+
+      const fragment = document.createDocumentFragment();
+      LEVELS.forEach((level, idx) => {
+        const workersCount = workerCounts[idx];
+        if (activeLevelFilter === "1" && workersCount !== 1) return;
+        if (activeLevelFilter === "2" && workersCount < 2) return;
+        if (activeLevelFilter === "expert" && !level.expert) return;
+
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "level-item";
+        if (idx === state.levelIndex) item.classList.add("current");
+
+        const top = document.createElement("div");
+        top.className = "level-item-top";
+
+        const num = document.createElement("span");
+        num.className = "level-item-num";
+        num.textContent = `Level ${idx + 1}`;
+        top.appendChild(num);
+
+        const badges = document.createElement("span");
+        badges.className = "level-item-badges";
+        if (level.expert) {
+          const eChip = document.createElement("span");
+          eChip.className = "level-chip expert";
+          eChip.textContent = "Expert";
+          badges.appendChild(eChip);
+        }
+        if (workersCount > 1) {
+          const wChip = document.createElement("span");
+          wChip.className = "level-chip workers";
+          wChip.textContent = `${workersCount}P`;
+          badges.appendChild(wChip);
+        }
+        if (state.completedLevels.has(idx)) {
+          const cChip = document.createElement("span");
+          cChip.className = "level-chip cleared";
+          cChip.textContent = "Cleared";
+          badges.appendChild(cChip);
+        }
+        top.appendChild(badges);
+
+        const name = document.createElement("span");
+        name.className = "level-item-name";
+        name.textContent = level.name;
+
+        item.appendChild(top);
+        item.appendChild(name);
+        item.addEventListener("click", (e) => {
+          e.currentTarget.blur();
+          closeLevelModal();
+          loadLevel(idx);
+        });
+        fragment.appendChild(item);
+      });
+
+      levelGridEl.replaceChildren(fragment);
+    }
+
+    function openLevelModal() {
+      renderLevelGrid();
+      levelModal.hidden = false;
+      const currentEl = levelGridEl.querySelector(".level-item.current");
+      if (currentEl) {
+        currentEl.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function closeLevelModal() {
+      levelModal.hidden = true;
+    }
+
     // Event listeners
     document.addEventListener("keydown", (e) => {
+      if (!levelModal.hidden) {
+        if (e.key === "Escape" || (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "l")) {
+          e.preventDefault();
+          closeLevelModal();
+        }
+        return;
+      }
+
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
         undoMove();
@@ -1796,6 +2782,12 @@
       }
 
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === "Tab" && state.workers.length > 1 && !state.won) {
+        e.preventDefault();
+        activateNextWorker(e.shiftKey ? -1 : 1);
+        return;
+      }
 
       const k = e.key.toLowerCase();
       if (k === "arrowup" || k === "w") {
@@ -1814,6 +2806,9 @@
         e.preventDefault();
         playSound("restart");
         loadLevel(state.levelIndex);
+      } else if (k === "l") {
+        e.preventDefault();
+        openLevelModal();
       } else if (k === "m") {
         e.preventDefault();
         toggleSound();
@@ -1829,9 +2824,33 @@
       if (state.levelIndex > 0) loadLevel(state.levelIndex - 1);
     });
 
+    levelsBtn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      openLevelModal();
+    });
+
     nextBtn.addEventListener("click", (e) => {
       e.currentTarget.blur();
       if (state.levelIndex < LEVELS.length - 1) loadLevel(state.levelIndex + 1);
+    });
+
+    closeLevelsBtn.addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      closeLevelModal();
+    });
+
+    levelModal.addEventListener("click", (e) => {
+      if (e.target === levelModal) {
+        closeLevelModal();
+      }
+    });
+
+    filterTabEls.forEach((tab) => {
+      tab.addEventListener("click", (e) => {
+        e.currentTarget.blur();
+        activeLevelFilter = tab.dataset.filter || "all";
+        renderLevelGrid();
+      });
     });
 
     undoBtn.addEventListener("click", (e) => {
