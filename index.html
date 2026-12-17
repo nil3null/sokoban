@@ -940,7 +940,7 @@
         <div class="title-text">
           <h1>Sokoban</h1>
           <div class="level-meta">
-            <span class="level-badge" id="levelDisplay">Level 1 / 12</span>
+            <span class="level-badge" id="levelDisplay">Puzzle 1 / 100</span>
             <span id="levelTitle">Warm-up</span>
             <span class="solved-pill" id="solvedBadge">Cleared</span>
             <span class="expert-pill" id="expertBadge">Expert</span>
@@ -963,13 +963,13 @@
 
     <div class="controls-bar">
       <div class="btn-group">
-        <button id="prevBtn" type="button" title="Previous Level">&larr; Previous</button>
-        <button id="levelsBtn" type="button" title="Choose Level (L)">Levels</button>
-        <button id="nextBtn" type="button" title="Next Level">Next &rarr;</button>
+        <button id="prevBtn" type="button" title="Previous Puzzle">&larr; Previous</button>
+        <button id="levelsBtn" type="button" title="Choose Puzzle (P / L)">Puzzles</button>
+        <button id="nextBtn" type="button" title="Next Puzzle">Next &rarr;</button>
       </div>
       <div class="btn-group">
         <button id="undoBtn" type="button" title="Undo Move (Ctrl+Z)" disabled>Undo</button>
-        <button id="restartBtn" type="button" title="Restart Level (R)">Restart</button>
+        <button id="restartBtn" type="button" title="Restart Puzzle (R)">Restart</button>
         <button id="soundBtn" type="button" class="icon-btn" title="Mute Sound (M)" aria-label="Toggle Sound" aria-pressed="true">
           <svg id="soundOnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -994,11 +994,11 @@
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
         </div>
-        <h2 id="winHeading">Level Complete!</h2>
+        <h2 id="winHeading">Puzzle Complete!</h2>
         <p class="win-summary" id="winSummary">Solved in 0 moves and 0 pushes.</p>
         <div class="win-actions">
           <button id="replayWinBtn" type="button">Replay</button>
-          <button id="nextWinBtn" type="button" class="primary">Next Level &rarr;</button>
+          <button id="nextWinBtn" type="button" class="primary">Next Puzzle &rarr;</button>
         </div>
       </div>
     </section>
@@ -1023,7 +1023,7 @@
         <span id="switchWorkerShortcut" style="display: none;"><kbd>Tab</kbd> Switch Worker</span>
         <span><kbd>Ctrl+Z</kbd> Undo</span>
         <span><kbd>R</kbd> Restart</span>
-        <span><kbd>L</kbd> Levels</span>
+        <span><kbd>P</kbd> Puzzles</span>
         <span><kbd>M</kbd> Mute</span>
       </div>
     </footer>
@@ -1033,12 +1033,12 @@
     <div class="level-modal-card">
       <div class="level-modal-header">
         <div>
-          <h2 id="levelModalTitle">Choose Level</h2>
-          <p class="level-modal-subtitle" id="levelModalProgress">0 / 55 cleared</p>
+          <h2 id="levelModalTitle">Choose Puzzle</h2>
+          <p class="level-modal-subtitle" id="levelModalProgress">0 / 100 cleared</p>
         </div>
-        <button id="closeLevelsBtn" type="button" class="icon-btn" aria-label="Close level selector">&times;</button>
+        <button id="closeLevelsBtn" type="button" class="icon-btn" aria-label="Close puzzle selector">&times;</button>
       </div>
-      <div class="level-filter-tabs" role="tablist" aria-label="Filter levels by worker count">
+      <div class="level-filter-tabs" role="tablist" aria-label="Filter puzzles by type">
         <button type="button" class="filter-tab active" data-filter="all">All</button>
         <button type="button" class="filter-tab" data-filter="1">1 Worker</button>
         <button type="button" class="filter-tab" data-filter="2">2 Workers</button>
@@ -1628,13 +1628,14 @@
       {
         name: "Pillar Dance",
         map: [
-          " ######### ",
-          " #   #   # ",
-          "##@$ #$$.# ",
-          "# .### #@# ",
-          "#  .     # ",
-          "#  # #   # ",
-          "########## "
+          "#########",
+          "#       #",
+          "#      @#",
+          "# *##$  #",
+          "#..## $ #",
+          "# *# @  #",
+          "#       #",
+          "#########"
         ]
       },
       {
@@ -1858,6 +1859,430 @@
           "###  #$### ",
           "  # *@ #   ",
           "  ######   "
+        ]
+      },
+      {
+        name: "Corner Alcove",
+        map: [
+          "########",
+          "#      #",
+          "#$ $ # #",
+          "# #$@$ #",
+          "#...*. #",
+          "########"
+        ]
+      },
+      {
+        name: "Box Stack",
+        map: [
+          "#########",
+          "#+*     #",
+          "#.*$#   #",
+          "#$.  #$ #",
+          "#       #",
+          "#########"
+        ]
+      },
+      {
+        name: "Narrow Bay",
+        map: [
+          "#########",
+          "# ..  @##",
+          "# .*$$# #",
+          "#  $    #",
+          "#  #    #",
+          "#########"
+        ]
+      },
+      {
+        name: "Sunken Pocket",
+        map: [
+          "########",
+          "#.$    #",
+          "#..*$  #",
+          "#*  $  #",
+          "#@   # #",
+          "########"
+        ]
+      },
+      {
+        name: "Side Stall",
+        map: [
+          "#######",
+          "# ..* #",
+          "# .$* #",
+          "# $ $ #",
+          "# #@  #",
+          "##    #",
+          "#######"
+        ]
+      },
+      {
+        name: "Tight Gallery",
+        map: [
+          "#########",
+          "#   .*. #",
+          "#  $*.  #",
+          "#   $$  #",
+          "##   # @#",
+          "#########"
+        ]
+      },
+      {
+        name: "Three-Crate Drift",
+        map: [
+          " #######  ",
+          " #     #  ",
+          " # $   ## ",
+          " # *.*..# ",
+          " ##  $$ # ",
+          "  #@  ### ",
+          "  #####   "
+        ]
+      },
+      {
+        name: "Offset Hall",
+        map: [
+          "########",
+          "# $   .#",
+          "#  $  .#",
+          "#  $# +#",
+          "#    $.#",
+          "########"
+        ]
+      },
+      {
+        name: "Tangled Core",
+        expert: true,
+        map: [
+          "#########",
+          "#  @#   #",
+          "#  $$ # #",
+          "# .*  $ #",
+          "#..#    #",
+          "#########"
+        ]
+      },
+      {
+        name: "Frozen Cluster",
+        expert: true,
+        map: [
+          "########",
+          "#@.*. ##",
+          "##. .$##",
+          "#  # $ #",
+          "#   $$ #",
+          "#      #",
+          "########"
+        ]
+      },
+      {
+        name: "Packed Niche",
+        expert: true,
+        map: [
+          "#########",
+          "###     #",
+          "#.*   $ #",
+          "#. $$ $ #",
+          "#..@# ###",
+          "#########"
+        ]
+      },
+      {
+        name: "Blind Turn",
+        expert: true,
+        map: [
+          "#########",
+          "#       #",
+          "# $$#  @#",
+          "#.*..*$##",
+          "###     #",
+          "#########"
+        ]
+      },
+      {
+        name: "Split Ledger",
+        expert: true,
+        map: [
+          "########",
+          "#    $+#",
+          "#   # .#",
+          "# $$$..#",
+          "#    * #",
+          "########"
+        ]
+      },
+      {
+        name: "Crossbar",
+        map: [
+          "#########",
+          "# $   . #",
+          "# #@$#..#",
+          "# $$   .#",
+          "#       #",
+          "#########"
+        ]
+      },
+      {
+        name: "Crammed Corner",
+        map: [
+          "#########",
+          "#+    $ #",
+          "#.  $$  #",
+          "#.   #$ #",
+          "#.#    ##",
+          "#########"
+        ]
+      },
+      {
+        name: "Two-Tier Lock",
+        expert: true,
+        map: [
+          " ######## ",
+          " #      # ",
+          "##$.*.*.# ",
+          "#  ###@ # ",
+          "#  $  $ # ",
+          "#  # #  # ",
+          "######### "
+        ]
+      },
+      {
+        name: "Split Gate",
+        map: [
+          "#########",
+          "#       #",
+          "#   $   #",
+          "#  $    #",
+          "##$### ##",
+          "#@ +*..*#",
+          "#########"
+        ]
+      },
+      {
+        name: "Split Shaft",
+        map: [
+          "########",
+          "#+*. @ #",
+          "#*### ##",
+          "# $    #",
+          "#  $   #",
+          "#      #",
+          "########"
+        ]
+      },
+      {
+        name: "Shared Ledge",
+        map: [
+          "########",
+          "#@  @  #",
+          "# $  $ #",
+          "### ## #",
+          "#  *.. #",
+          "#  *   #",
+          "########"
+        ]
+      },
+      {
+        name: "Twin Alcoves",
+        map: [
+          "##########",
+          "#        #",
+          "# $ #    #",
+          "#   #    #",
+          "# $ #    #",
+          "#*+#     #",
+          "# . #    #",
+          "##########"
+        ]
+      },
+      {
+        name: "Corridor Guard",
+        map: [
+          "########",
+          "##@#   #",
+          "#.$*   #",
+          "#.*.   #",
+          "#$ # $ #",
+          "#@ #   #",
+          "########"
+        ]
+      },
+      {
+        name: "Corner Transfer",
+        map: [
+          "########",
+          "#  ... #",
+          "## ##.##",
+          "#@   $@#",
+          "# $ $$ #",
+          "##     #",
+          "########"
+        ]
+      },
+      {
+        name: "Twin Ports",
+        map: [
+          "########",
+          "## @# @#",
+          "#.. #  #",
+          "#**$$  #",
+          "#   #  #",
+          "#   # ##",
+          "########"
+        ]
+      },
+      {
+        name: "Diagonal Maze",
+        map: [
+          "########",
+          "###    #",
+          "##  $  #",
+          "# $$ # #",
+          "# $@#  #",
+          "# +#  ##",
+          "# ...###",
+          "########"
+        ]
+      },
+      {
+        name: "Twin Posts",
+        map: [
+          "#########",
+          "#      ##",
+          "#@  $ $@#",
+          "##$ #####",
+          "# *...  #",
+          "#       #",
+          "#########"
+        ]
+      },
+      {
+        name: "Side Shunt",
+        map: [
+          "########",
+          "#   #@##",
+          "# . #$ #",
+          "# .$ $ #",
+          "# *..$ #",
+          "#   #@ #",
+          "########"
+        ]
+      },
+      {
+        name: "Blocked Bay",
+        expert: true,
+        map: [
+          "########",
+          "#     @#",
+          "# $$$  #",
+          "#  $  @#",
+          "# ### ##",
+          "# .... #",
+          "########"
+        ]
+      },
+      {
+        name: "Divider Duo",
+        expert: true,
+        map: [
+          "#########",
+          "###     #",
+          "#   # $ #",
+          "#  #  $ #",
+          "#  # #*$#",
+          "#   #.+.#",
+          "#   $+###",
+          "#########"
+        ]
+      },
+      {
+        name: "Six-Tile Run",
+        expert: true,
+        map: [
+          "########",
+          "#  .*+ #",
+          "# $ .* #",
+          "## #####",
+          "# $ $ @#",
+          "#      #",
+          "########"
+        ]
+      },
+      {
+        name: "Split Watch",
+        expert: true,
+        map: [
+          "#########",
+          "#.@#    #",
+          "#.*   # #",
+          "#. #    #",
+          "#$ # $$ #",
+          "#     @ #",
+          "#########"
+        ]
+      },
+      {
+        name: "Corner Pivot",
+        expert: true,
+        map: [
+          "#########",
+          "##....  #",
+          "#@$$ # @#",
+          "##  #####",
+          "#  $  $ #",
+          "#       #",
+          "#########"
+        ]
+      },
+      {
+        name: "Locked Bar",
+        map: [
+          "#########",
+          "#       #",
+          "#     $ #",
+          "#@##### #",
+          "# ..$ $ #",
+          "#...$@$ #",
+          "#########"
+        ]
+      },
+      {
+        name: "Tight Chute",
+        expert: true,
+        map: [
+          "########",
+          "#  .*..#",
+          "#  * $@#",
+          "### ####",
+          "#  $ $ #",
+          "#@     #",
+          "########"
+        ]
+      },
+      {
+        name: "Paired Wings",
+        map: [
+          "##########",
+          "#@@      #",
+          "####*##$##",
+          "# ...#   #",
+          "#    $ $ #",
+          "#        #",
+          "##########"
+        ]
+      },
+      {
+        name: "Dual Chokepoint",
+        expert: true,
+        map: [
+          "##########",
+          "#      @@#",
+          "# ####$###",
+          "# ..#    #",
+          "# .. $$$ #",
+          "#        #",
+          "##########"
         ]
       }
     ];
@@ -2514,7 +2939,7 @@
       });
 
       // Update HUD
-      levelDisplayEl.textContent = `Level ${state.levelIndex + 1} / ${LEVELS.length}`;
+      levelDisplayEl.textContent = `Puzzle ${state.levelIndex + 1} / ${LEVELS.length}`;
       levelTitleEl.textContent = LEVELS[state.levelIndex].name;
       solvedBadgeEl.classList.toggle("visible", state.completedLevels.has(state.levelIndex));
       expertBadgeEl.classList.toggle("visible", Boolean(LEVELS[state.levelIndex].expert));
@@ -2639,9 +3064,9 @@
       undoBtn.disabled = true;
 
       const isFinalLevel = state.levelIndex === LEVELS.length - 1;
-      winHeading.textContent = isFinalLevel ? "All Levels Complete!" : "Level Complete!";
+      winHeading.textContent = isFinalLevel ? "All Puzzles Complete!" : "Puzzle Complete!";
       winSummary.textContent = `Solved in ${state.moves} move${state.moves === 1 ? "" : "s"} and ${state.pushes} push${state.pushes === 1 ? "" : "es"}.`;
-      nextWinBtn.textContent = isFinalLevel ? "Back to Level 1" : "Next Level \u2192";
+      nextWinBtn.textContent = isFinalLevel ? "Back to Puzzle 1" : "Next Puzzle \u2192";
       winOverlay.classList.add("visible");
     }
 
@@ -2709,7 +3134,7 @@
 
         const num = document.createElement("span");
         num.className = "level-item-num";
-        num.textContent = `Level ${idx + 1}`;
+        num.textContent = `Puzzle ${idx + 1}`;
         top.appendChild(num);
 
         const badges = document.createElement("span");
@@ -2767,7 +3192,10 @@
     // Event listeners
     document.addEventListener("keydown", (e) => {
       if (!levelModal.hidden) {
-        if (e.key === "Escape" || (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "l")) {
+        if (
+          e.key === "Escape" ||
+          (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key.toLowerCase() === "l" || e.key.toLowerCase() === "p"))
+        ) {
           e.preventDefault();
           closeLevelModal();
         }
@@ -2805,7 +3233,7 @@
         e.preventDefault();
         playSound("restart");
         loadLevel(state.levelIndex);
-      } else if (k === "l") {
+      } else if (k === "l" || k === "p") {
         e.preventDefault();
         openLevelModal();
       } else if (k === "m") {
