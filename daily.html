@@ -302,18 +302,6 @@
       line-height: 1.45;
     }
 
-    .cmd-hint {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
-      color: #7dd3fc;
-      background: rgba(2, 6, 23, 0.7);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 8px;
-      padding: 8px 12px;
-      user-select: text;
-      -webkit-user-select: text;
-    }
-
     .spinner {
       width: 28px;
       height: 28px;
@@ -1060,7 +1048,6 @@
       <div class="status-panel" id="emptyPanel" aria-live="polite">
         <h2>No daily puzzles found</h2>
         <p>Place generated <code>pYYYYMMDD.js</code> files beside <code>daily.html</code> and rescan.</p>
-        <div class="cmd-hint">python3 daily_gen/generate_daily.py --output-dir .</div>
         <button id="rescanEmptyBtn" type="button" class="primary">Rescan</button>
       </div>
 
